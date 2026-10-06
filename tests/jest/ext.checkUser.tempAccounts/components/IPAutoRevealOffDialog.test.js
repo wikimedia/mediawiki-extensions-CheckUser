@@ -35,7 +35,7 @@ const mockSetText = jest.fn();
 const renderComponent = ( props ) => {
 	const defaultProps = {
 		expiryTimestamp: mockExpiryInSeconds,
-		toolLink: { text: mockSetText }
+		setToolLinkText: mockSetText
 	};
 	return utils.mount( IPAutoRevealOffDialog, {
 		props: Object.assign( {}, defaultProps, props )
