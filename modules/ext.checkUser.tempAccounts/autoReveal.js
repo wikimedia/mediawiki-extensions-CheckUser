@@ -1,6 +1,43 @@
 const { getAutoRevealStatus } = require( './ipRevealUtils.js' );
 
 /**
+ * Update the IP auto-reveal tool link label across skins (T408534)
+ *
+ * @param {jQuery} $toolLinks Tool link items
+ * @param {mw.Message} message Message to show
+ */
+function setToolLinkText( $toolLinks, message ) {
+	const text = message.text();
+	$toolLinks.each( function () {
+		const $toolLink = $( this );
+		const $label = $toolLink.find( 'span' ).filter( function () {
+			return this.children.length === 0 && this.textContent.trim() !== '';
+		} ).last();
+
+		if ( $label.length ) {
+			$label.text( text );
+			return;
+		}
+
+		const $link = $toolLink.is( 'a' ) ? $toolLink : $toolLink.find( 'a' ).first();
+		if ( !$link.length ) {
+			$toolLink.text( text );
+			return;
+		}
+
+		const textNode = $link.contents().filter( function () {
+			return this.nodeType === 3 && this.nodeValue.trim() !== '';
+		} ).get( 0 );
+
+		if ( textNode ) {
+			textNode.nodeValue = text;
+		} else {
+			$link.append( document.createTextNode( text ) );
+		}
+	} );
+}
+
+/**
  * Run code when the page loads.
  *
  * @param {string|*} documentRoot A Document or selector to use as the root of the
@@ -11,14 +48,15 @@ module.exports = function ( documentRoot ) {
 		documentRoot = document;
 	}
 
-	const $toolLink = $( '#t-checkuser-ip-auto-reveal span' );
+	const $toolLinks = $( '#t-checkuser-ip-auto-reveal, .checkuser-ip-auto-reveal', documentRoot );
+	const updateToolLinkText = ( message ) => setToolLinkText( $toolLinks, message );
 
 	// Ensure the IP auto-reveal toollink has the correct message, even if the UI is cached
 	getAutoRevealStatus().then( ( expiry ) => {
 		if ( expiry ) {
-			$toolLink.text( mw.message( 'checkuser-ip-auto-reveal-link-sidebar-on' ) );
+			updateToolLinkText( mw.message( 'checkuser-ip-auto-reveal-link-sidebar-on' ) );
 		} else {
-			$toolLink.text( mw.message( 'checkuser-ip-auto-reveal-link-sidebar' ) );
+			updateToolLinkText( mw.message( 'checkuser-ip-auto-reveal-link-sidebar' ) );
 		}
 	} );
 
@@ -40,7 +78,7 @@ module.exports = function ( documentRoot ) {
 					const Vue = require( 'vue' );
 					Vue.createMwApp( App, {
 						expiryTimestamp: Number( expiry ),
-						toolLink: $toolLink
+						setToolLinkText: updateToolLinkText
 					} ).mount( '#checkuser-ip-auto-reveal' );
 				} );
 			} );

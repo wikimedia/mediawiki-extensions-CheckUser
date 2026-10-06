@@ -52,8 +52,8 @@ module.exports = exports = {
 		CdxMessage
 	},
 	props: {
-		toolLink: {
-			type: Object,
+		setToolLinkText: {
+			type: Function,
 			required: true
 		}
 	},
@@ -87,7 +87,7 @@ module.exports = exports = {
 				() => {
 					open.value = false;
 
-					props.toolLink.text(
+					props.setToolLinkText(
 						mw.message( 'checkuser-ip-auto-reveal-link-sidebar-on' )
 					);
 

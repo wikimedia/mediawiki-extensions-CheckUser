@@ -32,7 +32,7 @@ const { CdxDialog, CdxSelect } = require( '@wikimedia/codex' );
 const mockSetText = jest.fn();
 const renderComponent = () => {
 	const props = {
-		toolLink: { text: mockSetText }
+		setToolLinkText: mockSetText
 	};
 	return utils.mount( IPAutoRevealOnDialog, {
 		props: props
