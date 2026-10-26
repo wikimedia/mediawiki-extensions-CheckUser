@@ -25,6 +25,7 @@ class CheckUserExtensionJsonTest extends ExtensionJsonTestBase {
 			'GlobalBlockingHandler' => 'GlobalBlocking',
 			'IPInfoHandler' => 'IPInfo',
 			'SuggestedInvestigationsAutoCloseOnGlobalBlockHandler' => 'GlobalBlocking',
+			'GlobalContributionsGlobalBlockHandler' => 'GlobalBlocking',
 			'SuggestedInvestigationsAutoCloseOnGlobalLockHandler' => 'CentralAuth',
 			'UserInfoCardCacheInvalidationOnGlobalBlockHandler' => 'GlobalBlocking',
 			'UserInfoCardCacheInvalidationOnGlobalLockHandler' => 'CentralAuth',
