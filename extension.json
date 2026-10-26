@@ -557,6 +557,22 @@
 			"services": [
 				"SuggestedInvestigationsSignalMatchService"
 			]
+		},
+		"GlobalContributionsBlockHandler": {
+			"class": "MediaWiki\\CheckUser\\HookHandler\\GlobalContributionsBlockHandler",
+			"services": [
+				"CentralIdLookup",
+				"MainWANObjectCache",
+				"SpecialPageFactory"
+			]
+		},
+		"GlobalContributionsGlobalBlockHandler": {
+			"class": "MediaWiki\\CheckUser\\HookHandler\\GlobalContributionsGlobalBlockHandler",
+			"services": [
+				"CentralIdLookup",
+				"MainWANObjectCache",
+				"SpecialPageFactory"
+			]
 		}
 	},
 	"Hooks": {
@@ -568,6 +584,9 @@
 			"clienthints",
 			"pageDisplay"
 		],
+		"BlockIpComplete": "GlobalContributionsBlockHandler",
+		"UnblockUserComplete": "GlobalContributionsBlockHandler",
+		"GlobalBlockingGlobalBlockAudit": "GlobalContributionsGlobalBlockHandler",
 		"ApiQuery::moduleManager": "ConditionalRegistration",
 		"APIGetAllowedParams": "clienthints",
 		"ChangesListInsertLogEntry": "LogDisplayHandler",
