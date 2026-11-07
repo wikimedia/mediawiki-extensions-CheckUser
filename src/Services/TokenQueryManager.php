@@ -46,6 +46,9 @@ class TokenQueryManager {
 	 * Preforms an array merge on the updates with what is in the current token.
 	 * Setting a value to null will remove it.
 	 *
+	 * The new token keeps the expiry of the current token. This stops a check from
+	 * being extended past the expiry of its token without a new log entry.
+	 *
 	 * @param WebRequest $request
 	 * @param array $update
 	 * @return string
@@ -56,7 +59,28 @@ class TokenQueryManager {
 			return $value !== null;
 		} );
 
-		return $this->tokenManager->encode( $request->getSession(), $data );
+		return $this->tokenManager->encode(
+			$request->getSession(),
+			$data,
+			$this->getExpiryFromRequest( $request ),
+		);
+	}
+
+	/**
+	 * Get the expiry of the token in the request, or null if there is no valid token.
+	 */
+	private function getExpiryFromRequest( WebRequest $request ): ?int {
+		$token = $request->getVal( 'token', '' );
+
+		if ( $token === '' ) {
+			return null;
+		}
+
+		try {
+			return $this->tokenManager->getExpiry( $request->getSession(), $token );
+		} catch ( \Exception ) {
+			return null;
+		}
 	}
 
 	/**
