@@ -9,6 +9,7 @@ use MediaWiki\Json\FormatJson;
 use MediaWiki\Session\Session;
 use MediaWiki\Utils\MWTimestamp;
 use RuntimeException;
+use stdClass;
 
 class TokenManager {
 	/** @var string */
@@ -32,16 +33,17 @@ class TokenManager {
 	 *
 	 * @param Session $session
 	 * @param array $data
+	 * @param int|null $expiry UNIX timestamp at which the token expires. Pass the expiry of the token
+	 *   being replaced to stop it being extended. When null, the token expires 24 hours from now.
 	 * @return string
 	 */
-	public function encode( Session $session, array $data ): string {
+	public function encode( Session $session, array $data, ?int $expiry = null ): string {
 		$key = $this->getSessionKey( $session );
 		$iv = $this->getInitializationVector();
 		return JWT::encode(
 			[
 				// Expiration Time https://tools.ietf.org/html/rfc7519#section-4.1.4
-				// 24 hours from now
-				'exp' => MWTimestamp::time() + 86400,
+				'exp' => $expiry ?? MWTimestamp::time() + 86400,
 				'iv' => base64_encode( $iv ),
 				// Encrypt the form data to prevent it from being leaked.
 				'data' => $this->encrypt( $data, $iv ),
@@ -76,15 +78,29 @@ class TokenManager {
 	 * @return array
 	 */
 	public function decode( Session $session, string $token ): array {
-		$key = $this->getSessionKey( $session );
-		$payload = JWT::decode(
-			$token,
-			new Key( $this->getSigningKey( $key ), self::SIGNING_ALGO )
-		);
+		$payload = $this->decodePayload( $session, $token );
 
 		return $this->decrypt(
 			$payload->data,
 			base64_decode( $payload->iv )
+		);
+	}
+
+	/**
+	 * Get the UNIX timestamp at which a valid token expires.
+	 */
+	public function getExpiry( Session $session, string $token ): int {
+		return (int)$this->decodePayload( $session, $token )->exp;
+	}
+
+	/**
+	 * Verify the JWT and return its payload.
+	 */
+	private function decodePayload( Session $session, string $token ): stdClass {
+		$key = $this->getSessionKey( $session );
+		return JWT::decode(
+			$token,
+			new Key( $this->getSigningKey( $key ), self::SIGNING_ALGO )
 		);
 	}
 
