@@ -225,10 +225,9 @@ class CheckUserLogPager extends RangeChronologicalPager {
 					$lang->userTime( wfTimestamp( TS_MW, $row->cul_timestamp ), $contextUser ),
 					$row
 				)
-			)->params(
-				$userName,
-				$targetName
-			)->parse();
+			)
+			->params( wfEscapeWikiText( $userName ), wfEscapeWikiText( $targetName ) )
+			->parse();
 		if ( !$isUserAgentOnlyCheck ) {
 			$rowContent .= $this->getUserAgentDescription( $row->cul_user_agent );
 		}
