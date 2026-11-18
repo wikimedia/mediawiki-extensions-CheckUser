@@ -102,6 +102,10 @@
 			"value": 86400,
 			"description": "Number of seconds for which the temporary account API response is fresh"
 		},
+		"CheckUserBatchRevealMaxUsers": {
+			"value": 5000,
+			"description": "Maximum number of temporary accounts in one request to the batch IP reveal REST endpoint."
+		},
 		"CheckUserAutoRevealMaximumExpiry": {
 			"value": 7776000,
 			"description": "Maximum number of seconds for which the temporary account auto-reveal feature may be kept on"

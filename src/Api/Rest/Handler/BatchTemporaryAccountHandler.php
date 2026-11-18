@@ -98,11 +98,11 @@ class BatchTemporaryAccountHandler extends AbstractTemporaryAccountHandler {
 			return;
 		}
 
-		foreach ( array_keys( $this->revealedUsers ) as $username ) {
+		if ( $this->revealedUsers ) {
 			$this->jobQueueGroup->push(
 				LogTemporaryAccountAccessJob::newSpec(
 					$this->getAuthority()->getUser(),
-					$username,
+					array_keys( $this->revealedUsers ),
 					$this->getLogType()
 				)
 			);
@@ -462,7 +462,7 @@ class BatchTemporaryAccountHandler extends AbstractTemporaryAccountHandler {
 							],
 						],
 					]
-				) ),
+				) ) + [ 'maxProperties' => $this->config->get( 'CheckUserBatchRevealMaxUsers' ) ],
 			],
 		] + parent::getBodyParamSettings();
 	}

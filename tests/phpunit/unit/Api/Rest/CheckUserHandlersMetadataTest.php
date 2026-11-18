@@ -104,6 +104,7 @@ class CheckUserHandlersMetadataTest extends MediaWikiUnitTestCase {
 		/** @var Handler $instance */
 		$instance = $this->newServiceInstance( $handlerClass, [
 			'config' => new HashConfig( [
+				'CheckUserBatchRevealMaxUsers' => 5000,
 				'CheckUserClientHintsEnabled' => true,
 				'CheckUserClientHintsRestApiMaxTimeLag' => 1800,
 				'CheckUserExpiredIdsLookupService' => true,
