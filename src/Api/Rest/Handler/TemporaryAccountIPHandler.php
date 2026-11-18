@@ -12,6 +12,7 @@ use MediaWiki\JobQueue\JobQueueGroup;
 use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\User\ActorStore;
 use MediaWiki\User\TempUser\TempUserConfig;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IReadableDatabase;
@@ -34,6 +35,7 @@ class TemporaryAccountIPHandler extends AbstractTemporaryAccountIPHandler {
 		private readonly CheckUserTemporaryAccountsByIPLookup $checkUserTemporaryAccountsByIPLookup,
 		CheckUserPermissionManager $checkUserPermissionsManager,
 		ReadOnlyMode $readOnlyMode,
+		UserFactory $userFactory,
 	) {
 		parent::__construct(
 			$config,
@@ -45,7 +47,8 @@ class TemporaryAccountIPHandler extends AbstractTemporaryAccountIPHandler {
 			$blockManager,
 			$tempUserConfig,
 			$checkUserPermissionsManager,
-			$readOnlyMode
+			$readOnlyMode,
+			$userFactory
 		);
 	}
 

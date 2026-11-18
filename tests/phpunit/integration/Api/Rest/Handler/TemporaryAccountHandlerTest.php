@@ -21,12 +21,15 @@ use MediaWiki\Rest\LocalizedHttpException;
 use MediaWiki\Rest\RequestData;
 use MediaWiki\Tests\Rest\Handler\HandlerTestTrait;
 use MediaWiki\User\ActorStore;
+use MediaWiki\User\User;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentityValue;
 use MediaWiki\User\UserNameUtils;
 use MediaWikiIntegrationTestCase;
 use Psr\Log\LoggerInterface;
 use Wikimedia\IPUtils;
 use Wikimedia\Message\MessageValue;
+use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\ReadOnlyMode;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
@@ -68,6 +71,16 @@ class TemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 		$checkUserPermissionManager->method( 'canAccessTemporaryAccountIPAddresses' )
 			->willReturn( CheckUserPermissionStatus::newGood() );
 
+		$notRateLimitedUser = $this->createMock( User::class );
+		$notRateLimitedUser->expects( $this->atMost( 1 ) )
+			->method( 'pingLimiter' )
+			->willReturn( false );
+
+		$userFactory = $this->createMock( UserFactory::class );
+		$userFactory->expects( $this->atMost( 1 ) )
+			->method( 'newFromUserIdentity' )
+			->willReturn( $notRateLimitedUser );
+
 		$services = $this->getServiceContainer();
 		return new TemporaryAccountHandler( ...array_values( array_merge(
 			[
@@ -84,6 +97,7 @@ class TemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 				),
 				'LoggerFactory' => $services->get( 'CheckUserTemporaryAccountLoggerFactory' ),
 				'readOnlyMode' => $services->getReadOnlyMode(),
+				'userFactory' => $userFactory,
 			],
 			$options
 		) ) );
@@ -205,6 +219,47 @@ class TemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 			[],
 			[],
 			$this->mockRegisteredUltimateAuthority()
+		);
+	}
+
+	public function testExecuteWhenRateLimited(): void {
+		$performer = $this->getTestUser()->getUser();
+
+		$rateLimitedUser = $this->createMock( User::class );
+		$rateLimitedUser->expects( $this->once() )
+			->method( 'pingLimiter' )
+			->with( 'checkuser-temporary-account', 1 )
+			->willReturn( true );
+
+		$userFactory = $this->createMock( UserFactory::class );
+		$userFactory->expects( $this->once() )
+			->method( 'newFromUserIdentity' )
+			->with( $this->identicalTo( $performer ) )
+			->willReturn( $rateLimitedUser );
+
+		$jobQueueGroup = $this->createMock( JobQueueGroup::class );
+		$jobQueueGroup->expects( $this->never() )
+			->method( 'push' );
+
+		$dbProvider = $this->createMock( IConnectionProvider::class );
+		$dbProvider->expects( $this->never() )
+			->method( 'getReplicaDatabase' );
+
+		$this->expectExceptionObject(
+			new LocalizedHttpException( new MessageValue( 'rest-rate-limit-exceeded' ), 429 )
+		);
+		$this->executeHandler(
+			$this->getTemporaryAccountHandler( [
+				'jobQueueGroup' => $jobQueueGroup,
+				'dbProvider' => $dbProvider,
+				'userFactory' => $userFactory,
+			] ),
+			$this->getRequestData(),
+			[],
+			[],
+			[],
+			[],
+			$performer
 		);
 	}
 

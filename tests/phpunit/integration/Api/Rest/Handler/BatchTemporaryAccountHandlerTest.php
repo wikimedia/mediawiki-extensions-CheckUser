@@ -24,6 +24,7 @@ use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\Permissions\UltimateAuthority;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Request\FauxRequest;
+use MediaWiki\Rest\LocalizedHttpException;
 use MediaWiki\Rest\RequestData;
 use MediaWiki\Revision\ArchiveSelectQueryBuilder;
 use MediaWiki\Revision\RevisionRecord;
@@ -34,6 +35,7 @@ use MediaWiki\Tests\Unit\MockServiceDependenciesTrait;
 use MediaWiki\Tests\User\TempUser\TempUserTestTrait;
 use MediaWiki\User\ActorStore;
 use MediaWiki\User\User;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityValue;
 use MediaWiki\User\UserNameUtils;
@@ -42,6 +44,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use StatusValue;
 use Wikimedia\IPUtils;
+use Wikimedia\Message\MessageValue;
 use Wikimedia\Rdbms\FakeResultWrapper;
 use Wikimedia\Rdbms\IReadableDatabase;
 use Wikimedia\TestingAccessWrapper;
@@ -167,6 +170,7 @@ class BatchTemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 				$services->getReadOnlyMode(),
 				$extensionRegistry,
 				$services->get( 'CheckUserExpiredIdsLookupService' ),
+				$services->getUserFactory(),
 			] )
 			->getMock();
 		$handler->method( 'getRevisionsIps' )
@@ -313,6 +317,7 @@ class BatchTemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 				$services->getReadOnlyMode(),
 				$extensionRegistry,
 				$services->get( 'CheckUserExpiredIdsLookupService' ),
+				$services->getUserFactory(),
 			] )
 			->getMock();
 		$handler->method( 'getRevisionsIps' )
@@ -824,6 +829,7 @@ class BatchTemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 				'readOnlyMode' => $services->getReadOnlyMode(),
 				'extensionRegistry' => $services->getExtensionRegistry(),
 				'expiredIdsLookupService' => $services->get( 'CheckUserExpiredIdsLookupService' ),
+				'userFactory' => $services->getUserFactory(),
 			] )
 		);
 
@@ -938,12 +944,51 @@ class BatchTemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 		];
 	}
 
-	private function mockHandler(): BatchTemporaryAccountHandler&MockObject {
+	public function testExecuteWhenRateLimited(): void {
+		$rateLimitedUser = $this->createMock( User::class );
+		$rateLimitedUser->expects( $this->once() )
+			->method( 'pingLimiter' )
+			->with( 'checkuser-temporary-account', 3 )
+			->willReturn( true );
+
+		$userFactory = $this->createMock( UserFactory::class );
+		$userFactory->expects( $this->once() )
+			->method( 'newFromUserIdentity' )
+			->willReturn( $rateLimitedUser );
+
+		$jobQueueGroup = $this->createMock( JobQueueGroup::class );
+		$jobQueueGroup->expects( $this->never() )
+			->method( 'push' );
+
+		$this->expectExceptionObject(
+			new LocalizedHttpException( new MessageValue( 'rest-rate-limit-exceeded' ), 429 )
+		);
+		$this->executeHandler(
+			$this->mockHandler( $jobQueueGroup, $userFactory ),
+			new RequestData(),
+			[],
+			[],
+			[],
+			[
+				'users' => [
+					self::$tempUser->getName() => [ 'lastUsedIp' => true ],
+					self::$tempUser2->getName() => [ 'lastUsedIp' => true ],
+					'~2024-1' => [ 'lastUsedIp' => true ],
+				],
+			],
+			$this->getTestUser()->getAuthority()
+		);
+	}
+
+	private function mockHandler(
+		?JobQueueGroup $jobQueueGroup = null,
+		?UserFactory $userFactory = null
+	): BatchTemporaryAccountHandler&MockObject {
 		$checkUserPermissionManager = $this->createMock( CheckUserPermissionManager::class );
 		$checkUserPermissionManager->method( 'canAccessTemporaryAccountIPAddresses' )
 			->willReturn( CheckUserPermissionStatus::newGood() );
 
-		$jobQueueGroup = $this->createMock( JobQueueGroup::class );
+		$jobQueueGroup ??= $this->createMock( JobQueueGroup::class );
 
 		$this->setLogger( 'CheckUser', $this->createNoOpMock( LoggerInterface::class ) );
 
@@ -968,6 +1013,7 @@ class BatchTemporaryAccountHandlerTest extends MediaWikiIntegrationTestCase {
 				$services->getReadOnlyMode(),
 				$extensionRegistry,
 				$services->get( 'CheckUserExpiredIdsLookupService' ),
+				$userFactory ?? $services->getUserFactory(),
 			] )
 			->getMock();
 

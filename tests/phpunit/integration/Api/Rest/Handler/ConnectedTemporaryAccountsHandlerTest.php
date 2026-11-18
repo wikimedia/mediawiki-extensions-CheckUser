@@ -58,6 +58,7 @@ class ConnectedTemporaryAccountsHandlerTest extends MediaWikiIntegrationTestCase
 				'LoggerFactory' => $services->get( 'CheckUserTemporaryAccountLoggerFactory' ),
 				'readOnlyMode' => $services->getReadOnlyMode(),
 				'checkUserTemporaryAccountsByIPLookup' => $services->get( 'CheckUserTemporaryAccountsByIPLookup' ),
+				'userFactory' => $services->getUserFactory(),
 			],
 			$options
 		) ) );

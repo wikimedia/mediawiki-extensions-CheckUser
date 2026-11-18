@@ -16,6 +16,7 @@ use MediaWiki\Rest\SimpleHandler;
 use MediaWiki\Rest\TokenAwareHandlerTrait;
 use MediaWiki\Rest\Validator\Validator;
 use MediaWiki\User\ActorStore;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\Message\MessageValue;
 use Wikimedia\Rdbms\IConnectionProvider;
@@ -36,6 +37,7 @@ abstract class AbstractTemporaryAccountHandler extends SimpleHandler {
 		protected readonly BlockManager $blockManager,
 		private readonly CheckUserPermissionManager $checkUserPermissionsManager,
 		private readonly ReadOnlyMode $readOnlyMode,
+		private readonly UserFactory $userFactory,
 	) {
 	}
 
@@ -82,6 +84,11 @@ abstract class AbstractTemporaryAccountHandler extends SimpleHandler {
 			);
 		}
 
+		$performingUser = $this->userFactory->newFromUserIdentity( $this->getAuthority()->getUser() );
+		if ( $performingUser->pingLimiter( 'checkuser-temporary-account', $this->getRateLimitCost() ) ) {
+			throw new LocalizedHttpException( new MessageValue( 'rest-rate-limit-exceeded' ), 429 );
+		}
+
 		$results = $this->getResults( $identifier );
 
 		$this->makeLog( $identifier );
@@ -105,6 +112,13 @@ abstract class AbstractTemporaryAccountHandler extends SimpleHandler {
 				$this->getLogType()
 			)
 		);
+	}
+
+	/**
+	 * Get the number of hits that this request adds to the rate limit.
+	 */
+	protected function getRateLimitCost(): int {
+		return 1;
 	}
 
 	/**

@@ -13,6 +13,7 @@ use MediaWiki\Extension\CheckUser\Services\CheckUserTemporaryAccountAutoRevealLo
 use MediaWiki\JobQueue\JobQueueGroup;
 use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\User\ActorStore;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\Message\MessageValue;
 use Wikimedia\ParamValidator\ParamValidator;
@@ -38,6 +39,7 @@ abstract class AbstractTemporaryAccountNameHandler extends AbstractTemporaryAcco
 		protected readonly CheckUserTemporaryAccountAutoRevealLookup $autoRevealLookup,
 		protected readonly TemporaryAccountLoggerFactory $loggerFactory,
 		ReadOnlyMode $readOnlyMode,
+		UserFactory $userFactory,
 	) {
 		parent::__construct(
 			$config,
@@ -48,7 +50,8 @@ abstract class AbstractTemporaryAccountNameHandler extends AbstractTemporaryAcco
 			$actorStore,
 			$blockManager,
 			$checkUserPermissionsManager,
-			$readOnlyMode
+			$readOnlyMode,
+			$userFactory
 		);
 	}
 

@@ -84,7 +84,8 @@
 						"CheckUserPermissionManager",
 						"CheckUserTemporaryAccountAutoRevealLookup",
 						"CheckUserTemporaryAccountLoggerFactory",
-						"ReadOnlyMode"
+						"ReadOnlyMode",
+						"UserFactory"
 					]
 				}
 			}
@@ -106,7 +107,8 @@
 						"TempUserConfig",
 						"CheckUserTemporaryAccountsByIPLookup",
 						"CheckUserPermissionManager",
-						"ReadOnlyMode"
+						"ReadOnlyMode",
+						"UserFactory"
 					]
 				}
 			}
@@ -131,7 +133,8 @@
 						"CheckUserTemporaryAccountLoggerFactory",
 						"ReadOnlyMode",
 						"ExtensionRegistry",
-						"CheckUserExpiredIdsLookupService"
+						"CheckUserExpiredIdsLookupService",
+						"UserFactory"
 					]
 				}
 			}
@@ -154,7 +157,8 @@
 						"CheckUserTemporaryAccountAutoRevealLookup",
 						"CheckUserTemporaryAccountLoggerFactory",
 						"ReadOnlyMode",
-						"CheckUserTemporaryAccountsByIPLookup"
+						"CheckUserTemporaryAccountsByIPLookup",
+						"UserFactory"
 					]
 				}
 			}

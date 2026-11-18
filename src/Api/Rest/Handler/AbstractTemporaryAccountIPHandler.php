@@ -13,6 +13,7 @@ use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\Rest\LocalizedHttpException;
 use MediaWiki\User\ActorStore;
 use MediaWiki\User\TempUser\TempUserConfig;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\IPUtils;
 use Wikimedia\Message\MessageValue;
@@ -37,6 +38,7 @@ abstract class AbstractTemporaryAccountIPHandler extends AbstractTemporaryAccoun
 		private readonly TempUserConfig $tempUserConfig,
 		CheckUserPermissionManager $checkUserPermissionsManager,
 		ReadOnlyMode $readOnlyMode,
+		UserFactory $userFactory,
 	) {
 		parent::__construct(
 			$config,
@@ -47,7 +49,8 @@ abstract class AbstractTemporaryAccountIPHandler extends AbstractTemporaryAccoun
 			$actorStore,
 			$blockManager,
 			$checkUserPermissionsManager,
-			$readOnlyMode
+			$readOnlyMode,
+			$userFactory
 		);
 	}
 
