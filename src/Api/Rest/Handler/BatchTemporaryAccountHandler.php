@@ -22,6 +22,7 @@ use MediaWiki\Rest\LocalizedHttpException;
 use MediaWiki\Rest\Response;
 use MediaWiki\Revision\RevisionStore;
 use MediaWiki\User\ActorStore;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\Message\MessageValue;
 use Wikimedia\ParamValidator\ParamValidator;
@@ -57,6 +58,7 @@ class BatchTemporaryAccountHandler extends AbstractTemporaryAccountHandler {
 		ReadOnlyMode $readOnlyMode,
 		private readonly ExtensionRegistry $extensionRegistry,
 		private readonly CheckUserExpiredIdsLookupService $expiredIdsLookupService,
+		UserFactory $userFactory,
 	) {
 		parent::__construct(
 			$config,
@@ -67,7 +69,8 @@ class BatchTemporaryAccountHandler extends AbstractTemporaryAccountHandler {
 			$actorStore,
 			$blockManager,
 			$checkUserPermissionsManager,
-			$readOnlyMode
+			$readOnlyMode,
+			$userFactory
 		);
 	}
 
@@ -544,6 +547,13 @@ class BatchTemporaryAccountHandler extends AbstractTemporaryAccountHandler {
 	 */
 	protected function getLogType(): string {
 		return TemporaryAccountLogger::ACTION_VIEW_IPS;
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	protected function getRateLimitCost(): int {
+		return count( $this->getValidatedBodyArray()['users'] );
 	}
 
 	/**

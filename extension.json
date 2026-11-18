@@ -341,6 +341,13 @@
 				100,
 				86400
 			]
+		},
+		"checkuser-temporary-account": {
+			"&can-bypass": true,
+			"user": [
+				1000,
+				60
+			]
 		}
 	},
 	"RestModuleFiles": [

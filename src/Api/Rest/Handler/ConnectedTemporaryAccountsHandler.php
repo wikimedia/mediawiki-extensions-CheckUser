@@ -13,6 +13,7 @@ use MediaWiki\Extension\CheckUser\Services\CheckUserTemporaryAccountsByIPLookup;
 use MediaWiki\JobQueue\JobQueueGroup;
 use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\User\ActorStore;
+use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IReadableDatabase;
@@ -35,6 +36,7 @@ class ConnectedTemporaryAccountsHandler extends AbstractTemporaryAccountNameHand
 		TemporaryAccountLoggerFactory $loggerFactory,
 		ReadOnlyMode $readOnlyMode,
 		private readonly CheckUserTemporaryAccountsByIPLookup $checkUserTemporaryAccountsByIPLookup,
+		UserFactory $userFactory,
 	) {
 		parent::__construct(
 			$config,
@@ -47,7 +49,8 @@ class ConnectedTemporaryAccountsHandler extends AbstractTemporaryAccountNameHand
 			$checkUserPermissionsManager,
 			$autoRevealLookup,
 			$loggerFactory,
-			$readOnlyMode
+			$readOnlyMode,
+			$userFactory
 		);
 	}
 

@@ -61,7 +61,14 @@ class TemporaryAccountIPHandlerTest extends MediaWikiIntegrationTestCase {
 			'~check-user-test-2024-3' => [ 'isHidden' => false ],
 			'~check-user-test-2024-30' => [ 'isHidden' => true ],
 		];
+		$notRateLimitedUser = $this->createMock( User::class );
+		$notRateLimitedUser->expects( $this->atMost( 1 ) )
+			->method( 'pingLimiter' )
+			->willReturn( false );
 		$userFactory = $this->createMock( UserFactory::class );
+		$userFactory->expects( $this->atMost( 1 ) )
+			->method( 'newFromUserIdentity' )
+			->willReturn( $notRateLimitedUser );
 		$userFactory->method( 'newFromName' )
 			->willReturnMap( [
 				[
@@ -112,6 +119,7 @@ class TemporaryAccountIPHandlerTest extends MediaWikiIntegrationTestCase {
 				),
 				'checkUserPermissionManager' => $checkUserPermissionManager,
 				'readOnlyMode' => $services->getReadOnlyMode(),
+				'userFactory' => $userFactory,
 			],
 			$options
 		) ) );
