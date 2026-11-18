@@ -22,6 +22,14 @@ class LogTemporaryAccountAccessJob extends Job {
 	 */
 	public const TYPE = 'checkuserLogTemporaryAccountAccess';
 
+	/** Accepted values of the 'type' parameter. */
+	private const ACCESS_TYPES = [
+		TemporaryAccountLogger::ACTION_VIEW_IPS,
+		TemporaryAccountLogger::ACTION_VIEW_TEMPORARY_ACCOUNTS_ON_IP,
+		TemporaryAccountLogger::ACTION_VIEW_TEMPORARY_ACCOUNTS_ON_IP_GLOBAL,
+		TemporaryAccountLogger::ACTION_VIEW_RELATED_TEMPORARY_ACCOUNTS,
+	];
+
 	/**
 	 * @inheritDoc
 	 */
@@ -38,7 +46,8 @@ class LogTemporaryAccountAccessJob extends Job {
 	 * Create a new job specification for logging access to temporary account data.
 	 *
 	 * @param UserIdentity $performer The user that accessed the data.
-	 * @param string $target Name of the temporary account or IP address that was looked up.
+	 * @param string|string[] $target Name of the temporary account or IP address that was looked up,
+	 * or a list of these names.
 	 * @param string $type The type of data access that was performed
 	 * (one of the TemporaryAccountLogger::ACTION_VIEW_* constants).
 	 *
@@ -46,7 +55,7 @@ class LogTemporaryAccountAccessJob extends Job {
 	 */
 	public static function newSpec(
 		UserIdentity $performer,
-		string $target,
+		string|array $target,
 		string $type
 	): IJobSpecification {
 		return new JobSpecification(
@@ -68,7 +77,6 @@ class LogTemporaryAccountAccessJob extends Job {
 	public function run() {
 		$performer = $this->userIdentityLookup
 			->getUserIdentityByName( $this->params['performer'] );
-		$target = $this->params['target'];
 		$timestamp = $this->params['timestamp'];
 		$type = $this->params['type'];
 
@@ -77,19 +85,23 @@ class LogTemporaryAccountAccessJob extends Job {
 			return false;
 		}
 
-		/** @var TemporaryAccountLogger $logger */
-		$logger = $this->temporaryAccountLoggerFactory->getLogger();
-		if ( $type === TemporaryAccountLogger::ACTION_VIEW_IPS ) {
-			$logger->logViewIPs( $performer, $target, $timestamp );
-		} elseif ( $type === TemporaryAccountLogger::ACTION_VIEW_TEMPORARY_ACCOUNTS_ON_IP ) {
-			$logger->logViewTemporaryAccountsOnIP( $performer, $target, $timestamp );
-		} elseif ( $type === TemporaryAccountLogger::ACTION_VIEW_TEMPORARY_ACCOUNTS_ON_IP_GLOBAL ) {
-			$logger->logViewTemporaryAccountsOnIP( $performer, $target, $timestamp, true );
-		} elseif ( $type === TemporaryAccountLogger::ACTION_VIEW_RELATED_TEMPORARY_ACCOUNTS ) {
-			$logger->logViewRelatedTemporaryAccounts( $performer, $target, $timestamp );
-		} else {
+		if ( !in_array( $type, self::ACCESS_TYPES, true ) ) {
 			$this->setLastError( "Invalid type '$type'" );
 			return false;
+		}
+
+		/** @var TemporaryAccountLogger $logger */
+		$logger = $this->temporaryAccountLoggerFactory->getLogger();
+		foreach ( (array)$this->params['target'] as $target ) {
+			if ( $type === TemporaryAccountLogger::ACTION_VIEW_IPS ) {
+				$logger->logViewIPs( $performer, $target, $timestamp );
+			} elseif ( $type === TemporaryAccountLogger::ACTION_VIEW_TEMPORARY_ACCOUNTS_ON_IP ) {
+				$logger->logViewTemporaryAccountsOnIP( $performer, $target, $timestamp );
+			} elseif ( $type === TemporaryAccountLogger::ACTION_VIEW_TEMPORARY_ACCOUNTS_ON_IP_GLOBAL ) {
+				$logger->logViewTemporaryAccountsOnIP( $performer, $target, $timestamp, true );
+			} elseif ( $type === TemporaryAccountLogger::ACTION_VIEW_RELATED_TEMPORARY_ACCOUNTS ) {
+				$logger->logViewRelatedTemporaryAccounts( $performer, $target, $timestamp );
+			}
 		}
 
 		return true;
