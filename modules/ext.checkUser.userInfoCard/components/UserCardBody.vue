@@ -59,14 +59,24 @@
 			class="ext-checkuser-userinfocard-active-wikis"
 		>
 			<strong>{{ activeWikisLabel }}</strong>:
-			<template v-for="( wiki, idx ) in activeWikisList" :key="idx">
+			<template v-for="( wiki, idx ) in visibleActiveWikis" :key="wiki.wikiId">
 				<a
 					:href="wiki.url"
 					@click="onWikiLinkClick( wiki.wikiId )"
 				>
 					{{ wiki.wikiId }}
-				</a>{{ idx < activeWikisList.length - 1 ? ', ' : '' }}
+				</a>{{ idx < visibleActiveWikis.length - 1 ? ', ' : '' }}
 			</template>
+			<cdx-button
+				v-if="activeWikisList.length > 10"
+				action="progressive"
+				weight="quiet"
+				size="small"
+				:aria-expanded="showAllActiveWikis"
+				@click="showAllActiveWikis = !showAllActiveWikis"
+			>
+				{{ activeWikisToggleLabel }}
+			</cdx-button>
 		</p>
 		<user-activity-chart
 			v-if="hasEditInLast60Days"
@@ -80,7 +90,8 @@
 </template>
 
 <script>
-const { computed } = require( 'vue' );
+const { computed, ref, watch } = require( 'vue' );
+const { CdxButton } = require( '../codex.js' );
 const {
 	cdxIconAlert,
 	cdxIconEdit,
@@ -103,7 +114,7 @@ const useInstrument = require( '../composables/useInstrument.js' );
 // @vue/component
 module.exports = exports = {
 	name: 'UserCard',
-	components: { InfoRow, InfoRowWithLinks, SharedBlockedAccounts, UserActivityChart },
+	components: { CdxButton, InfoRow, InfoRowWithLinks, SharedBlockedAccounts, UserActivityChart },
 	props: {
 		username: {
 			type: String,
@@ -265,6 +276,19 @@ module.exports = exports = {
 		const activeWikisList = computed( () => Object.keys( props.activeWikis ).map(
 			( wikiId ) => ( { wikiId, url: props.activeWikis[ wikiId ] } )
 		) );
+		const showAllActiveWikis = ref( false );
+		const visibleActiveWikis = computed( () => showAllActiveWikis.value ?
+			activeWikisList.value : activeWikisList.value.slice( 0, 10 )
+		);
+		const activeWikisToggleLabel = computed( () => {
+			const count = mw.language.convertNumber( activeWikisList.value.length - 10 );
+			return showAllActiveWikis.value ?
+				mw.msg( 'checkuser-userinfocard-active-wikis-showless', count ) :
+				mw.msg( 'checkuser-userinfocard-active-wikis-showmore', count );
+		} );
+		watch( () => props.username, () => {
+			showAllActiveWikis.value = false;
+		} );
 
 		const pastBlocksLink = mw.Title.makeTitle( -1, 'Log/block' ).getUrl(
 			{ page: props.username }
@@ -609,6 +633,9 @@ module.exports = exports = {
 			formattedGlobalGroups,
 			activeWikisLabel,
 			activeWikisList,
+			visibleActiveWikis,
+			showAllActiveWikis,
+			activeWikisToggleLabel,
 			globalRestrictionsLabel,
 			infoRows,
 			canViewSharedBlockedAccounts,

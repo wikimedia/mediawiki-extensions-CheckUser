@@ -832,6 +832,8 @@
 				"checkuser-userinfocard-checks",
 				"checkuser-userinfocard-checks-empty",
 				"checkuser-userinfocard-active-wikis-label",
+				"checkuser-userinfocard-active-wikis-showmore",
+				"checkuser-userinfocard-active-wikis-showless",
 				"checkuser-userinfocard-menu-view-contributions",
 				"checkuser-userinfocard-menu-view-global-account",
 				"checkuser-userinfocard-menu-add-to-watchlist",
