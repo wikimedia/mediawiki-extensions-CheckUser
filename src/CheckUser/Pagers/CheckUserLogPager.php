@@ -322,7 +322,7 @@ class CheckUserLogPager extends RangeChronologicalPager {
 	 * @inheritDoc
 	 */
 	public function getIndexField() {
-		return 'cul_timestamp';
+		return [ [ 'cul_timestamp', 'cul_id' ] ];
 	}
 
 	/**

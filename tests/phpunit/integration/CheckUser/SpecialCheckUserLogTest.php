@@ -17,6 +17,7 @@ use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityValue;
 use TestUser;
 use Wikimedia\IPUtils;
+use Wikimedia\Parsoid\Core\DOMCompat;
 use Wikimedia\Parsoid\Ext\DOMUtils;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
@@ -286,6 +287,30 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		];
 	}
 
+	public function testPagingShowsChecksThatShareATimestamp(): void {
+		// A new User object, as the shared one can keep services from an earlier test
+		$checkUser = $this->getServiceContainer()->getUserFactory()->newFromId( self::$testCheckUser->getId() );
+		RequestContext::getMain()->setUser( $checkUser );
+		$shownLogIds = [];
+		$request = new FauxRequest( [ 'cuReasonSearch' => 'Same second', 'limit' => 2 ] );
+		while ( $request && count( $shownLogIds ) < 10 ) {
+			[ $html ] = $this->executeSpecialPage( '', $request, null, $checkUser );
+			$htmlAsNode = DOMUtils::parseHTML( $html );
+			foreach ( DOMCompat::querySelectorAll( $htmlAsNode, '[data-mw-culogid]' ) as $row ) {
+				$shownLogIds[] = (int)$row->getAttribute( 'data-mw-culogid' );
+			}
+			$nextLink = DOMCompat::querySelector( $htmlAsNode, 'a.mw-nextlink' );
+			$request = null;
+			if ( $nextLink ) {
+				parse_str( parse_url( $nextLink->getAttribute( 'href' ), PHP_URL_QUERY ), $query );
+				$request = new FauxRequest( $query );
+			}
+		}
+
+		$this->assertCount( 3, array_unique( $shownLogIds ), 'Each check should be shown on some page' );
+		$this->assertCount( 3, $shownLogIds, 'No check should be shown twice' );
+	}
+
 	public function addDBDataOnce() {
 		// Create two test users that will be referenced in the tests. These are constructed here to avoid creating the
 		// users on each test.
@@ -366,6 +391,18 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				$target->getName(),
 				"Check $i",
 				$target->getId()
+			);
+		}
+		// Three checks in the same second, for ::testPagingShowsChecksThatShareATimestamp
+		ConvertibleTimestamp::setFakeTime( '20240601000000' );
+		foreach ( range( 1, 3 ) as $i ) {
+			$checkUserLogService->addLogEntry(
+				self::$testCheckUser,
+				'userips',
+				'user',
+				self::$firstTestUser->getName(),
+				'Same second',
+				self::$firstTestUser->getId()
 			);
 		}
 		ConvertibleTimestamp::setFakeTime( false );
