@@ -10,6 +10,7 @@ use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\ProtectedVarsAccessLogger;
+use MediaWiki\Extension\AbuseFilter\Variables\LazyLoadedVariable;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Extension\CheckUser\ClientHints\ClientHintsData;
 use MediaWiki\Extension\CheckUser\HookHandler\AbuseFilterHandler;
@@ -678,6 +679,12 @@ class AbuseFilterHandlerTest extends MediaWikiIntegrationTestCase {
 		}
 
 		if ( $shouldVarBeSet ) {
+			$lazyLoadedVar = $vars->getVars()[$variable];
+			$this->assertInstanceOf( LazyLoadedVariable::class, $lazyLoadedVar );
+			$this->assertTrue(
+				$lazyLoadedVar->isRequestDependent(),
+				'All CheckUser AbuseFilter variables should be request-dependent'
+			);
 			$this->assertSame(
 				$expectedValue,
 				AbuseFilterServices::getVariablesManager()->getVar( $vars, $variable )->toNative()

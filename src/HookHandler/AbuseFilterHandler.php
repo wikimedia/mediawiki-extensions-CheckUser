@@ -291,6 +291,10 @@ class AbuseFilterHandler implements
 
 	/**
 	 * Lazy loads the CheckUser protected variables, to avoid computing them when no filter uses them.
+	 *
+	 * All variables are considered request dependent, such that any stashed edit filter results will
+	 * not be used if the next request for the same action has different values for the CheckUser
+	 * protected variables.
 	 */
 	private function setCheckUserProtectedVariables( VariableHolder $vars, ?RecentChange $rc ): void {
 		foreach ( $this->getEnabledVariables() as $variable ) {
@@ -298,7 +302,8 @@ class AbuseFilterHandler implements
 				$vars->setLazyLoadVar(
 					$variable,
 					$this->getMethodForVariable( $variable ),
-					[ 'rc' => $rc ]
+					[ 'rc' => $rc ],
+					true
 				);
 			}
 		}
