@@ -7,6 +7,7 @@ namespace MediaWiki\Extension\CheckUser\HookHandler;
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiEditPage;
 use MediaWiki\Api\ApiLogout;
+use MediaWiki\Api\ApiStashEdit;
 use MediaWiki\Api\Hook\APIGetAllowedParamsHook;
 use MediaWiki\Config\Config;
 use MediaWiki\Context\RequestContext;
@@ -155,6 +156,7 @@ class ClientHints implements
 		$acceptsClientHints = $module instanceof ApiLogout || (
 			$this->config->get( 'CheckUserClientHintsInEditRequest' ) && (
 				$module instanceof ApiEditPage ||
+				$module instanceof ApiStashEdit ||
 				// CheckUser cannot depend on these extensions, so match by name
 				in_array( $module->getModuleName(), [ 'visualeditoredit', 'discussiontoolsedit' ], true )
 			)

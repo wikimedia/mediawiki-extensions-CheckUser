@@ -83,6 +83,7 @@
 			);
 		};
 		mw.hook( 'discussionToolsExtendSave' ).add( addToExtensibleRequest );
+		mw.hook( 'extendStashEdit' ).add( addToExtensibleRequest );
 		mw.hook( 'ext.proofreadpage.editinsequence-extend-save' ).add( addToExtensibleRequest );
 	}
 

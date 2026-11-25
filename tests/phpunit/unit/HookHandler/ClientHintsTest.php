@@ -8,6 +8,7 @@ use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiEditPage;
 use MediaWiki\Api\ApiLogout;
 use MediaWiki\Api\ApiQuery;
+use MediaWiki\Api\ApiStashEdit;
 use MediaWiki\Config\HashConfig;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\CheckUser\ClientHints\ClientHintsData;
@@ -495,6 +496,20 @@ class ClientHintsTest extends MediaWikiUnitTestCase {
 				'clientHintsEnabled' => true,
 				'clientHintsInEditRequest' => true,
 				'shouldAddClientHintsParam' => true,
+			],
+			'Stash edit module' => [
+				'apiModuleClass' => ApiStashEdit::class,
+				'moduleName' => 'stashedit',
+				'clientHintsEnabled' => true,
+				'clientHintsInEditRequest' => true,
+				'shouldAddClientHintsParam' => true,
+			],
+			'Stash edit module, without the edit request flag' => [
+				'apiModuleClass' => ApiStashEdit::class,
+				'moduleName' => 'stashedit',
+				'clientHintsEnabled' => true,
+				'clientHintsInEditRequest' => false,
+				'shouldAddClientHintsParam' => false,
 			],
 			'VisualEditor save module' => [
 				'apiModuleClass' => ApiBase::class,

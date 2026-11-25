@@ -48,7 +48,8 @@ QUnit.test( 'A MobileFrontend source editor save gets the client hints field', (
 
 QUnit.test.each( 'A save through an extensible API request gets the client hints field', {
 	DiscussionTools: 'discussionToolsExtendSave',
-	'ProofreadPage EditInSequence': 'ext.proofreadpage.editinsequence-extend-save'
+	'ProofreadPage EditInSequence': 'ext.proofreadpage.editinsequence-extend-save',
+	'Wikitext editor stash': 'extendStashEdit'
 }, ( assert, hookName ) => {
 	setUpEditListeners();
 	clientHints.setCollectedClientHints( null );
