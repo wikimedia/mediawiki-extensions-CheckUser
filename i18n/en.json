@@ -48,6 +48,7 @@
 	"checkuser-showlog": "Checks log",
 	"checkuser-query": "Query recent changes",
 	"checkuser-target": "IP address or username:",
+	"checkuser-useragent": "User agent:",
 	"checkuser-users": "Get users",
 	"checkuser-actions": "Get actions",
 	"checkuser-ips": "Get IP addresses",

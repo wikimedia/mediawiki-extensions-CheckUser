@@ -66,6 +66,7 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 		'dir',
 		'limit',
 		'offset',
+		'useragent',
 	];
 
 	/**
@@ -300,11 +301,12 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 	 * This message includes the last time the user made a public action if:
 	 * * The target has made at least one edit or log
 	 * * The target of the check is neither an IP range or XFF IP / IP range
+	 * * The search did not also specify a user agent string to search by
 	 *
 	 * @inheritDoc
 	 */
 	protected function getEmptyBody(): string {
-		if ( !$this->xfor ) {
+		if ( !$this->xfor && $this->getUserAgent() === '' ) {
 			$lastActionTimestamp = max(
 				$this->mDb->newSelectQueryBuilder()
 					->select( 'rev_timestamp' )
@@ -648,6 +650,41 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 	 * must have this information to return the correct query info.
 	 */
 	abstract public function getQueryInfo( ?string $table = null );
+
+	/**
+	 * Gets the User-Agent string that the results of the check should be filtered by.
+	 *
+	 * @return string The User-Agent string, or an empty string if not filtering by User-Agent string
+	 */
+	protected function getUserAgent(): string {
+		if ( !$this->opts->validateName( 'useragent' ) ) {
+			return '';
+		}
+		return (string)$this->opts->getValue( 'useragent' );
+	}
+
+	/**
+	 * Modifies the provided query info to add a WHERE condition that limits the results to
+	 * only include actions with the user-specified User-Agent string in the search form.
+	 * Does nothing if the search did not specify a User-Agent string.
+	 *
+	 * @param array &$queryInfo The query info as returned by the getQueryInfoFor* methods
+	 * @param string $table One of the tables in {@link CheckUserQueryInterface::RESULT_TABLES}
+	 */
+	protected function addUserAgentCondition( array &$queryInfo, string $table ): void {
+		$userAgent = $this->getUserAgent();
+		if ( $userAgent === '' ) {
+			return;
+		}
+
+		if ( !in_array( 'cu_useragent', $queryInfo['tables'], true ) ) {
+			$queryInfo['tables'][] = 'cu_useragent';
+			$queryInfo['join_conds']['cu_useragent'] = [
+				'LEFT JOIN', 'cuua_id = ' . self::RESULT_TABLE_TO_PREFIX[$table] . 'agent_id',
+			];
+		}
+		$queryInfo['conds']['cuua_text'] = $userAgent;
+	}
 
 	/**
 	 * Returns the {@link IExpression} for a condition that excludes temporary accounts if the

@@ -88,6 +88,39 @@ class CheckUserPagerNavigationBuilderTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
+	public function testMakeLinkIncludesUserAgentInToken(): void {
+		$opts = new FormOptions();
+		$opts->add( 'reason', 'testing reason' );
+		$opts->add( 'useragent', 'Testing user agent' );
+
+		$context = RequestContext::getMain();
+		$objectUnderTest = TestingAccessWrapper::newFromObject( new CheckUserPagerNavigationBuilder(
+			$context,
+			$this->getServiceContainer()->get( 'CheckUserTokenQueryManager' ),
+			$context->getCsrfTokenSet(),
+			$context->getRequest(),
+			$opts,
+			UserIdentityValue::newAnonymous( '1.2.3.4' )
+		) );
+
+		$actualLinkHtml = $objectUnderTest->makeLink( [ 'dir' => 'next' ], 'mw-nextlink', 'next text', 'tooltip' );
+
+		$tokenField = $this->assertSelectorMatchesOneElementInNode(
+			DOMUtils::parseHTML( $actualLinkHtml ),
+			'.mw-checkuser-paging-links-token'
+		);
+		/** @var TokenManager $tokenManager */
+		$tokenManager = $this->getServiceContainer()->get( 'CheckUserTokenManager' );
+		$actualTokenData = $tokenManager->decode(
+			$context->getRequest()->getSession(),
+			$tokenField->getAttribute( 'value' )
+		);
+
+		// The User-Agent string must be in the token, so that it cannot be changed when paging
+		$this->assertArrayHasKey( 'useragent', $actualTokenData );
+		$this->assertSame( 'Testing user agent', $actualTokenData['useragent'] );
+	}
+
 	public function testMakeLinkWhenNoQueryProvided() {
 		$opts = new FormOptions();
 

@@ -503,6 +503,7 @@ class CheckUserGetUsersPager extends AbstractCheckUserPager implements CheckUser
 			$queryInfo['conds'][] = $ipExpr;
 		}
 
+		$this->addUserAgentCondition( $queryInfo, $table );
 		$hideTemporaryAccountsExpr = $this->getHideTemporaryAccountsExpr( $table );
 		if ( $hideTemporaryAccountsExpr !== null ) {
 			$queryInfo['conds'][] = $hideTemporaryAccountsExpr;

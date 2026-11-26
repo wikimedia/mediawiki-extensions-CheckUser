@@ -209,6 +209,8 @@ class CheckUserGetIPsPager extends AbstractCheckUserPager {
 		$queryInfo['options']['GROUP BY'] = 'ip_hex';
 		$queryInfo['conds']['actor_user'] = $this->target->getId();
 
+		$this->addUserAgentCondition( $queryInfo, $table );
+
 		return $queryInfo;
 	}
 

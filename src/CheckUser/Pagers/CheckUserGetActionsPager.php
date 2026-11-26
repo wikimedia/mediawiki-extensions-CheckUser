@@ -520,6 +520,7 @@ class CheckUserGetActionsPager extends AbstractCheckUserPager implements CheckUs
 			}
 		}
 
+		$this->addUserAgentCondition( $queryInfo, $table );
 		$hideTemporaryAccountsExpr = $this->getHideTemporaryAccountsExpr( $table );
 		if ( $hideTemporaryAccountsExpr !== null ) {
 			$queryInfo['conds'][] = $hideTemporaryAccountsExpr;

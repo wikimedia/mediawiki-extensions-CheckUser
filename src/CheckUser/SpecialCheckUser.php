@@ -16,6 +16,7 @@ use MediaWiki\Extension\CheckUser\CheckUser\Pagers\CheckUserLogPager;
 use MediaWiki\Extension\CheckUser\CheckUser\Widgets\CIDRCalculator;
 use MediaWiki\Extension\CheckUser\Hook\HookRunner;
 use MediaWiki\Extension\CheckUser\HookHandler\Preferences;
+use MediaWiki\Extension\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLookupUtils;
 use MediaWiki\Extension\CheckUser\Services\CheckUserMultiLockUrlLookup;
@@ -142,6 +143,7 @@ class SpecialCheckUser extends SpecialPage {
 		$opts->add( 'limit', 0 );
 		$opts->add( 'dir', '' );
 		$opts->add( 'token', '' );
+		$opts->add( 'useragent', '' );
 		foreach ( AbstractCheckUserPager::FILTER_FIELDS as $field => $default ) {
 			$opts->add( $field, $default );
 		}
@@ -178,6 +180,7 @@ class SpecialCheckUser extends SpecialPage {
 		}
 		$this->getContext()->setRequest( $validatedRequest );
 		$this->opts = $opts;
+		$this->normaliseUserAgent();
 
 		// Normalise 'user' parameter and ignore if not valid (T217713)
 		// It must be valid when making a link to Special:CheckUserLog/<user>.
@@ -387,6 +390,29 @@ class SpecialCheckUser extends SpecialPage {
 		) );
 	}
 
+	/**
+	 * Normalises the 'useragent' form option so that it can be compared with the
+	 * User-Agent strings stored in cu_useragent. Resets the option if searching by
+	 * User-Agent string is disabled.
+	 */
+	private function normaliseUserAgent(): void {
+		if ( !$this->getConfig()->get( 'CheckUserUserAgentSearchEnabled' ) ) {
+			$this->opts->reset( 'useragent' );
+			return;
+		}
+
+		// User-Agent strings are truncated when stored, so do the same to the search
+		// term so that User-Agent strings longer than the column can still be found.
+		$this->opts->setValue(
+			'useragent',
+			$this->getContentLanguage()->truncateForDatabase(
+				trim( (string)$this->opts->getValue( 'useragent' ) ),
+				CheckUserInsert::TEXT_FIELD_LENGTH
+			),
+			true
+		);
+	}
+
 	protected function showIntroductoryText() {
 		$config = $this->getConfig();
 		$cidrLimit = $config->get( 'CheckUserCIDRLimit' );
@@ -444,6 +470,21 @@ class SpecialCheckUser extends SpecialPage {
 				'default' => $user,
 				'id' => 'checktarget',
 			],
+		];
+
+		if ( $this->getConfig()->get( 'CheckUserUserAgentSearchEnabled' ) ) {
+			$fields['useragent'] = [
+				'type' => 'text',
+				'label-message' => 'checkuser-useragent',
+				'default' => $this->opts->getValue( 'useragent' ),
+				// No maxlength, as User-Agent strings longer than the column are truncated
+				// in the same way as when they are stored. See ::normaliseUserAgent.
+				'id' => 'checkuseragent',
+				'name' => 'useragent',
+			];
+		}
+
+		$fields += [
 			'radiooptions' => [
 				'type' => 'radio',
 				'options-messages' => [

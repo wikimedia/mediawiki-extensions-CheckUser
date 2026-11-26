@@ -11,6 +11,7 @@ use MediaWiki\Extension\CheckUser\CheckUser\Pagers\CheckUserGetIPsPager;
 use MediaWiki\Extension\CheckUser\CheckUser\Pagers\CheckUserGetUsersPager;
 use MediaWiki\Extension\CheckUser\CheckUser\SpecialCheckUser;
 use MediaWiki\Extension\CheckUser\HookHandler\Preferences;
+use MediaWiki\Extension\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Services\SuggestedInvestigationsCaseManagerService;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Signals\SuggestedInvestigationsSignalMatchResult;
@@ -388,6 +389,179 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 		);
 	}
 
+	/** @dataProvider provideUserAgentSearchEnabled */
+	public function testUserAgentFieldShownOnlyWhenEnabled( bool $userAgentSearchEnabled ): void {
+		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', $userAgentSearchEnabled );
+
+		[ $html ] = $this->executeSpecialPage( '', new FauxRequest(), null, $this->getTestCheckUser() );
+		$formHtmlNode = $this->assertSelectorMatchesOneElementInNode(
+			DOMUtils::parseHTML( $html ),
+			'#checkuserform'
+		);
+
+		if ( $userAgentSearchEnabled ) {
+			$userAgentField = $this->assertSelectorMatchesOneElementInNode( $formHtmlNode, 'input[name="useragent"]' );
+			$formFieldLabel = $this->assertSelectorMatchesOneElementInNode(
+				$formHtmlNode,
+				'label[for="' . $userAgentField->getAttribute( 'id' ) . '"]'
+			);
+			$this->assertSame( '(checkuser-useragent)', $formFieldLabel->textContent );
+		} else {
+			$this->assertNull( DOMCompat::querySelector( $formHtmlNode, 'input[name="useragent"]' ) );
+		}
+	}
+
+	public static function provideUserAgentSearchEnabled(): array {
+		return [
+			'User-Agent search enabled' => [ 'userAgentSearchEnabled' => true ],
+			'User-Agent search disabled' => [ 'userAgentSearchEnabled' => false ],
+		];
+	}
+
+	/** @dataProvider provideSubmitFormWithUserAgent */
+	public function testSubmitFormWithUserAgent(
+		string $checkType,
+		callable $targetCallback,
+		string $userAgent,
+		array $expectedUserAgentsInResults,
+		string $logType
+	): void {
+		$target = $targetCallback();
+
+		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', true );
+
+		// We need to set a title in the RequestContext because the HTMLFieldsetCheckUser (used to make the
+		// checkuser helper) uses HTMLForm code which unconditionally uses the RequestContext title.
+		RequestContext::getMain()->setTitle( SpecialPage::getTitleFor( 'CheckUser' ) );
+
+		$testCheckUser = $this->getTestCheckUser();
+		$request = new FauxRequest(
+			[ 'checktype' => $checkType, 'reason' => 'Test check', 'useragent' => $userAgent ],
+			true
+		);
+		[ $html ] = $this->executeSpecialPage( $target, $request, null, $testCheckUser );
+		$doc = DOMUtils::parseHTML( $html );
+		$resultHtml = $this->assertSelectorMatchesOneElementInNode( $doc, '#checkuserresults', true );
+
+		$allUserAgents = [ 'Second testing user agent', 'Testing user agent', 'Other user agent' ];
+		foreach ( $expectedUserAgentsInResults as $expectedUserAgent ) {
+			$this->assertStringContainsString( $expectedUserAgent, $resultHtml );
+		}
+		foreach ( array_diff( $allUserAgents, $expectedUserAgentsInResults ) as $unexpectedUserAgent ) {
+			$this->assertStringNotContainsString( $unexpectedUserAgent, $resultHtml );
+		}
+		if ( empty( $expectedUserAgentsInResults ) ) {
+			$this->assertStringNotContainsString( 'mw-contributions-list', $resultHtml );
+		}
+
+		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', $target, $logType );
+	}
+
+	public static function provideSubmitFormWithUserAgent(): array {
+		return [
+			'Matching user agent for Get actions check' => [
+				'checkType' => 'subactions',
+				'targetCallback' => static fn () => '1.2.3.4',
+				'userAgent' => 'Testing user agent',
+				'expectedUserAgentsInResults' => [ 'Testing user agent' ],
+				'logType' => 'ipedits',
+			],
+			'Matching user agent with surrounding whitespace for Get users check' => [
+				'checkType' => 'subipusers',
+				'targetCallback' => static fn () => '1.2.3.4',
+				'userAgent' => '  Testing user agent ',
+				'expectedUserAgentsInResults' => [ 'Testing user agent' ],
+				'logType' => 'ipusers',
+			],
+			'User agent with no matches for Get actions check' => [
+				'checkType' => 'subactions',
+				'targetCallback' => static fn () => '1.2.3.4',
+				'userAgent' => 'Other user agent',
+				'expectedUserAgentsInResults' => [],
+				'logType' => 'ipedits',
+			],
+			'User agent does not match for Get actions check on user' => [
+				'checkType' => 'subactions',
+				'targetCallback' => static fn () => static::$usernameTarget->getName(),
+				'userAgent' => 'Second testing user agent',
+				'expectedUserAgentsInResults' => [],
+				'logType' => 'useredits',
+			],
+			'User agent matches for Get actions check on user' => [
+				'checkType' => 'subactions',
+				'targetCallback' => static fn () => static::$usernameTarget->getName(),
+				'userAgent' => 'Testing user agent',
+				'expectedUserAgentsInResults' => [ 'Testing user agent' ],
+				'logType' => 'useredits',
+			],
+		];
+	}
+
+	/** @dataProvider provideSubmitFormWithUserAgentForGetIPsCheck */
+	public function testSubmitFormWithUserAgentForGetIPsCheck(
+		callable $targetCallback,
+		string $userAgent,
+		bool $shouldExpectIPToBeShownInResults
+	): void {
+		$target = $targetCallback();
+
+		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', true );
+
+		// We need to set a title in the RequestContext because the HTMLFieldsetCheckUser (used to make the
+		// checkuser helper) uses HTMLForm code which unconditionally uses the RequestContext title.
+		RequestContext::getMain()->setTitle( SpecialPage::getTitleFor( 'CheckUser' ) );
+
+		$testCheckUser = $this->getTestCheckUser();
+		RequestContext::getMain()->setLanguage( 'qqx' );
+		$request = new FauxRequest(
+			[ 'checktype' => 'subuserips', 'reason' => 'Test check', 'useragent' => $userAgent ],
+			true
+		);
+		[ $html ] = $this->executeSpecialPage( $target, $request, null, $testCheckUser );
+		$doc = DOMUtils::parseHTML( $html );
+		$resultHtml = $this->assertSelectorMatchesOneElementInNode( $doc, '#checkuserresults', true );
+
+		if ( $shouldExpectIPToBeShownInResults ) {
+			$this->assertStringContainsString( '1.2.3.4', $resultHtml );
+		} else {
+			$this->assertStringNotContainsString( '1.2.3.4', $resultHtml );
+			$this->assertStringContainsString( '(checkuser-nomatch)', $resultHtml );
+		}
+
+		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', $target, 'userips' );
+	}
+
+	public static function provideSubmitFormWithUserAgentForGetIPsCheck(): array {
+		return [
+			'User has used provided user agent string' => [
+				'targetCallback' => static fn () => static::$usernameTarget->getName(),
+				'userAgent' => 'Testing user agent',
+				'shouldExpectIPToBeShownInResults' => true,
+			],
+			'A different user has used the provided user agent string' => [
+				'targetCallback' => static fn () => static::$usernameTarget->getName(),
+				'userAgent' => 'Second testing user agent',
+				'shouldExpectIPToBeShownInResults' => false,
+			],
+		];
+	}
+
+	public function testUserAgentTruncatedInTheSameWayAsWhenStored(): void {
+		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', true );
+		$object = $this->setUpObject();
+		$object->opts->add( 'useragent', str_repeat( 'a', 300 ) );
+
+		$object->normaliseUserAgent();
+
+		$this->assertSame(
+			$this->getServiceContainer()->getContentLanguage()->truncateForDatabase(
+				str_repeat( 'a', 300 ),
+				CheckUserInsert::TEXT_FIELD_LENGTH
+			),
+			$object->opts->getValue( 'useragent' )
+		);
+	}
+
 	/** @dataProvider provideLinkToSuggestedInvestigationsPresent */
 	public function testLinkToSuggestedInvestigationsPresent(
 		bool $enabled,
@@ -712,6 +886,7 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 		$this->enableAutoCreateTempUser();
 		$tempUser = $this->getServiceContainer()->getTempUserCreator()
 			->create( null, new FauxRequest() )->getUser();
+		$request->setHeader( 'User-Agent', 'Second testing user agent' );
 		$this->editPage( $testPage, 'Test content3', 'Test summary', NS_MAIN, $tempUser );
 
 		self::$usernameTarget = $usernameTarget->getUserIdentity();
