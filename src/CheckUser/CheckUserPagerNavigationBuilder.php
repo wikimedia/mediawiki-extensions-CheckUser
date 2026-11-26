@@ -76,9 +76,11 @@ class CheckUserPagerNavigationBuilder extends PagerNavigationBuilder {
 		}
 
 		$fieldData['user'] = $this->target->getName();
-		if ( $query ) {
-			foreach ( $query as $queryItem => $queryValue ) {
-				$fieldData[$queryItem] = $queryValue;
+		// Only take the paging fields from the query. The link query holds raw GET parameters,
+		// which must never replace the checked target or the form options in the token.
+		foreach ( [ 'dir', 'offset', 'limit' ] as $pagingField ) {
+			if ( array_key_exists( $pagingField, $query ) ) {
+				$fieldData[$pagingField] = $query[$pagingField];
 			}
 		}
 		$formFields = [ Html::hidden(
