@@ -5,6 +5,8 @@ namespace MediaWiki\CheckUser\Tests\Integration\Investigate;
 use CentralAuthTestUser;
 use MediaWiki\CheckUser\Investigate\Pagers\PreliminaryCheckPagerFactory;
 use MediaWiki\CheckUser\Investigate\Services\PreliminaryCheckService;
+use MediaWiki\CheckUser\Services\TokenManager;
+use MediaWiki\CheckUser\Services\TokenQueryManager;
 use MediaWiki\CheckUser\Tests\Integration\SuggestedInvestigations\SuggestedInvestigationsTestTrait;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Exception\PermissionsError;
@@ -85,7 +87,9 @@ class SpecialInvestigateTest extends FormSpecialPageTestCase {
 	) {
 		$request = RequestContext::getMain()->getRequest();
 		// Generate a valid token and set it in the request.
-		$token = $this->getServiceContainer()->get( 'CheckUserTokenQueryManager' )->updateToken(
+		/** @var TokenQueryManager $tokenQueryManager */
+		$tokenQueryManager = $this->getServiceContainer()->get( 'CheckUserTokenQueryManager' );
+		$token = $tokenQueryManager->updateToken(
 			$request,
 			[
 				'offset' => null,
@@ -93,7 +97,8 @@ class SpecialInvestigateTest extends FormSpecialPageTestCase {
 				'targets' => $targets,
 				'exclude-targets' => $excludeTargets,
 				'FilterTempAccounts' => $filterTempAccounts,
-			]
+			],
+			TokenManager::AUDIENCE_INVESTIGATE
 		);
 		$request->setVal( 'filter-temp-accounts', $filterTempAccounts ? 1 : 0 );
 		$request->setVal( 'token', $token );
@@ -379,13 +384,16 @@ class SpecialInvestigateTest extends FormSpecialPageTestCase {
 		);
 		RequestContext::getMain()->setRequest( $fauxRequest );
 		// Generate a valid token and set it in the request.
-		$token = $this->getServiceContainer()->get( 'CheckUserTokenQueryManager' )->updateToken(
+		/** @var TokenQueryManager $tokenQueryManager */
+		$tokenQueryManager = $this->getServiceContainer()->get( 'CheckUserTokenQueryManager' );
+		$token = $tokenQueryManager->updateToken(
 			$fauxRequest,
 			[
 				'offset' => null, 'reason' => 'Test reason',
 				'targets' => [ '127.0.0.1' ], 'exclude-targets' => [],
 				'FilterTempAccounts' => false,
-			]
+			],
+			TokenManager::AUDIENCE_INVESTIGATE
 		);
 		$fauxRequest->setVal( 'token', $token );
 		// The request URL is required to be set, as it is used by SpecialInvestigate::alterForm.

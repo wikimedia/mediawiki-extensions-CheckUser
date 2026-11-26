@@ -26,6 +26,7 @@ use DateTime;
 use MediaWiki\Cache\LinkBatchFactory;
 use MediaWiki\CheckUser\Investigate\Services\CompareService;
 use MediaWiki\CheckUser\Investigate\Utilities\DurationManager;
+use MediaWiki\CheckUser\Services\TokenManager;
 use MediaWiki\CheckUser\Services\TokenQueryManager;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Html\Html;
@@ -96,7 +97,10 @@ class ComparePager extends TablePager {
 		$this->userFactory = $userFactory;
 		$this->linkBatchFactory = $linkBatchFactory;
 
-		$tokenData = $tokenQueryManager->getDataFromRequest( $context->getRequest() );
+		$tokenData = $tokenQueryManager->getDataFromRequest(
+			$context->getRequest(),
+			TokenManager::AUDIENCE_INVESTIGATE
+		);
 		$this->mOffset = $tokenData['offset'] ?? '';
 		$this->excludeTempAccounts = $tokenData['FilterTempAccounts'] ?? false;
 		$this->excludeTargets = $tokenData['exclude-targets'] ?? [];
@@ -377,7 +381,9 @@ class ComparePager extends TablePager {
 	 */
 	public function getPagingQueries() {
 		return $this->tokenQueryManager->getPagingQueries(
-			$this->getRequest(), parent::getPagingQueries()
+			$this->getRequest(),
+			parent::getPagingQueries(),
+			TokenManager::AUDIENCE_INVESTIGATE
 		);
 	}
 }

@@ -17,10 +17,11 @@ class TokenQueryManager {
 	 *
 	 * @param WebRequest $request
 	 * @param array $queries
+	 * @param string $audience One of the TokenManager::AUDIENCE_* constants
 	 * @return array
 	 */
-	public function getPagingQueries( WebRequest $request, array $queries ): array {
-		$tokenData = $this->getDataFromRequest( $request );
+	public function getPagingQueries( WebRequest $request, array $queries, string $audience ): array {
+		$tokenData = $this->getDataFromRequest( $request, $audience );
 		foreach ( $queries as &$query ) {
 			if ( $query === false ) {
 				continue;
@@ -28,11 +29,11 @@ class TokenQueryManager {
 
 			if ( isset( $query['offset'] ) ) {
 				// Move the offset into the token since it may contain sensitive information
-				$query['token'] = $this->updateToken( $request, [ 'offset' => $query['offset'] ] );
+				$query['token'] = $this->updateToken( $request, [ 'offset' => $query['offset'] ], $audience );
 				unset( $query['offset'] );
 			} elseif ( isset( $tokenData['offset'] ) ) {
 				// Remove the offset.
-				$query['token'] = $this->updateToken( $request, [ 'offset' => null ] );
+				$query['token'] = $this->updateToken( $request, [ 'offset' => null ], $audience );
 			}
 		}
 
@@ -48,10 +49,11 @@ class TokenQueryManager {
 	 *
 	 * @param WebRequest $request
 	 * @param array $update
+	 * @param string $audience One of the TokenManager::AUDIENCE_* constants
 	 * @return string
 	 */
-	public function updateToken( WebRequest $request, array $update ): string {
-		$tokenData = $this->getDataFromRequest( $request );
+	public function updateToken( WebRequest $request, array $update, string $audience ): string {
+		$tokenData = $this->getDataFromRequest( $request, $audience );
 		$data = array_filter( array_merge( $tokenData, $update ), static function ( $value ) {
 			return $value !== null;
 		} );
@@ -59,7 +61,8 @@ class TokenQueryManager {
 		return $this->tokenManager->encode(
 			$request->getSession(),
 			$data,
-			$this->getExpiryFromRequest( $request ),
+			$audience,
+			$this->getExpiryFromRequest( $request )
 		);
 	}
 
@@ -81,12 +84,13 @@ class TokenQueryManager {
 	}
 
 	/**
-	 * Get token data
+	 * Get token data. This is an empty array if the token is missing, expired, invalid, or for another audience.
 	 *
 	 * @param WebRequest $request
+	 * @param string $audience One of the TokenManager::AUDIENCE_* constants
 	 * @return array
 	 */
-	public function getDataFromRequest( WebRequest $request ): array {
+	public function getDataFromRequest( WebRequest $request, string $audience ): array {
 		$token = $request->getVal( 'token', '' );
 
 		if ( $token === '' ) {
@@ -94,7 +98,7 @@ class TokenQueryManager {
 		}
 
 		try {
-			return $this->tokenManager->decode( $request->getSession(), $token );
+			return $this->tokenManager->decode( $request->getSession(), $token, $audience );
 		} catch ( \Exception ) {
 			return [];
 		}

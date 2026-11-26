@@ -15,6 +15,12 @@ class TokenManager {
 	/** @var string */
 	private const SIGNING_ALGO = 'HS256';
 
+	/** Audience of tokens minted and accepted by {@link SpecialInvestigate} */
+	public const string AUDIENCE_INVESTIGATE = 'investigate';
+
+	/** Audience of tokens minted and accepted by {@link SpecialCheckUser} */
+	public const string AUDIENCE_CHECKUSER = 'checkuser';
+
 	/** @var string|null */
 	private $cipherMethod;
 
@@ -39,17 +45,20 @@ class TokenManager {
 	 *
 	 * @param Session $session
 	 * @param array $data
+	 * @param string $audience The special page that may use the token, one of the AUDIENCE_* constants
 	 * @param int|null $expiry UNIX timestamp at which the token expires. Pass the expiry of the token
 	 *   being replaced to stop it being extended. When null, the token expires 24 hours from now.
 	 * @return string
 	 */
-	public function encode( Session $session, array $data, ?int $expiry = null ): string {
+	public function encode( Session $session, array $data, string $audience, ?int $expiry = null ): string {
 		$key = $this->getSessionKey( $session );
 		$iv = $this->getInitializationVector();
 		return JWT::encode(
 			[
 				// Expiration Time https://tools.ietf.org/html/rfc7519#section-4.1.4
 				'exp' => $expiry ?? MWTimestamp::time() + 86400,
+				// Audience https://tools.ietf.org/html/rfc7519#section-4.1.3
+				'aud' => $audience,
 				'iv' => base64_encode( $iv ),
 				// Encrypt the form data to prevent it from being leaked.
 				'data' => $this->encrypt( $data, $iv ),
@@ -81,10 +90,16 @@ class TokenManager {
 	 *
 	 * @param Session $session
 	 * @param string $token
+	 * @param string $audience The special page using the token, one of the AUDIENCE_* constants
 	 * @return array
+	 * @throws RuntimeException If the token was minted for a different audience
 	 */
-	public function decode( Session $session, string $token ): array {
+	public function decode( Session $session, string $token, string $audience ): array {
 		$payload = $this->decodePayload( $session, $token );
+
+		if ( ( $payload->aud ?? null ) !== $audience ) {
+			throw new RuntimeException( 'Token audience mismatch' );
+		}
 
 		return $this->decrypt(
 			$payload->data,
@@ -100,7 +115,7 @@ class TokenManager {
 	}
 
 	/**
-	 * Verify the JWT and return its payload.
+	 * Verify the JWT and return its payload. Does not check the audience matches.
 	 */
 	private function decodePayload( Session $session, string $token ): stdClass {
 		$key = $this->getSessionKey( $session );

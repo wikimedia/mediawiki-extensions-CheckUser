@@ -22,6 +22,7 @@
 namespace MediaWiki\CheckUser\Investigate\Pagers;
 
 use MediaWiki\CheckUser\Investigate\Services\PreliminaryCheckService;
+use MediaWiki\CheckUser\Services\TokenManager;
 use MediaWiki\CheckUser\Services\TokenQueryManager;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\CentralAuth\CentralAuthDatabaseManager;
@@ -76,7 +77,10 @@ class PreliminaryCheckPager extends TablePager {
 		$this->tokenQueryManager = $tokenQueryManager;
 		$this->userFactory = $userFactory;
 
-		$this->tokenData = $tokenQueryManager->getDataFromRequest( $context->getRequest() );
+		$this->tokenData = $tokenQueryManager->getDataFromRequest(
+			$context->getRequest(),
+			TokenManager::AUDIENCE_INVESTIGATE
+		);
 		$this->mOffset = $this->tokenData['offset'] ?? '';
 	}
 
@@ -305,7 +309,9 @@ class PreliminaryCheckPager extends TablePager {
 	 */
 	public function getPagingQueries() {
 		return $this->tokenQueryManager->getPagingQueries(
-			$this->getRequest(), parent::getPagingQueries()
+			$this->getRequest(),
+			parent::getPagingQueries(),
+			TokenManager::AUDIENCE_INVESTIGATE
 		);
 	}
 }

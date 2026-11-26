@@ -13,6 +13,7 @@ use MediaWiki\CheckUser\Hook\HookRunner;
 use MediaWiki\CheckUser\Services\CheckUserLogService;
 use MediaWiki\CheckUser\Services\CheckUserLookupUtils;
 use MediaWiki\CheckUser\Services\CheckUserUtilityService;
+use MediaWiki\CheckUser\Services\TokenManager;
 use MediaWiki\CheckUser\Services\TokenQueryManager;
 use MediaWiki\CheckUser\Services\UserAgentClientHintsFormatter;
 use MediaWiki\CheckUser\Services\UserAgentClientHintsLookup;
@@ -174,7 +175,10 @@ class SpecialCheckUser extends SpecialPage {
 		// If the client has provided a token, they are trying to paginate.
 		//  If the token is valid, then use the values from this and later
 		//  don't log this as a new check.
-		$tokenData = $this->tokenQueryManager->getDataFromRequest( $this->getRequest() );
+		$tokenData = $this->tokenQueryManager->getDataFromRequest(
+			$this->getRequest(),
+			TokenManager::AUDIENCE_CHECKUSER
+		);
 		$validatedRequest = $this->getRequest();
 		$user = '';
 		if ( $tokenData ) {

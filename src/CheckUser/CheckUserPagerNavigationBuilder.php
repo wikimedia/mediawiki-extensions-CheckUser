@@ -3,6 +3,7 @@
 namespace MediaWiki\CheckUser\CheckUser;
 
 use MediaWiki\CheckUser\CheckUser\Pagers\AbstractCheckUserPager;
+use MediaWiki\CheckUser\Services\TokenManager;
 use MediaWiki\CheckUser\Services\TokenQueryManager;
 use MediaWiki\Html\FormOptions;
 use MediaWiki\Html\Html;
@@ -68,9 +69,11 @@ class CheckUserPagerNavigationBuilder extends PagerNavigationBuilder {
 		}
 
 		$fieldData['user'] = $this->target->getName();
-		if ( $query ) {
-			foreach ( $query as $queryItem => $queryValue ) {
-				$fieldData[$queryItem] = $queryValue;
+		// Only take the paging fields from the query. The link query holds raw GET parameters,
+		// which must never replace the checked target or the form options in the token.
+		foreach ( [ 'dir', 'offset', 'limit' ] as $pagingField ) {
+			if ( array_key_exists( $pagingField, $query ) ) {
+				$fieldData[$pagingField] = $query[$pagingField];
 			}
 		}
 		$formFields = [ Html::hidden(
@@ -80,7 +83,11 @@ class CheckUserPagerNavigationBuilder extends PagerNavigationBuilder {
 		) ];
 		$formFields[] = Html::hidden(
 			'token',
-			$this->tokenQueryManager->updateToken( $this->request, $fieldData ),
+			$this->tokenQueryManager->updateToken(
+				$this->request,
+				$fieldData,
+				TokenManager::AUDIENCE_CHECKUSER
+			),
 			[ 'class' => 'mw-checkuser-paging-links-token' ]
 		);
 
