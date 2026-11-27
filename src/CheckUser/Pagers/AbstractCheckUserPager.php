@@ -40,7 +40,6 @@ use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserGroupManager;
 use MediaWiki\User\UserGroupMembership;
 use MediaWiki\User\UserIdentity;
-use MediaWiki\User\UserIdentityLookup;
 use MediaWiki\Utils\MWTimestamp;
 use stdClass;
 use UtfNormal\Validator as UtfNormalValidator;
@@ -104,7 +103,6 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 		protected readonly CentralIdLookup $centralIdLookup,
 		IConnectionProvider $dbProvider,
 		private readonly SpecialPageFactory $specialPageFactory,
-		private readonly UserIdentityLookup $userIdentityLookup,
 		private readonly CheckUserLogService $checkUserLogService,
 		protected readonly UserFactory $userFactory,
 		protected readonly CheckUserLookupUtils $checkUserLookupUtils,
@@ -298,18 +296,16 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 
 	/**
 	 * Generates the "no matches for X" message.
-	 * Unless the target was an xff also try
-	 *  to display the time of the last edit.
+	 *
+	 * This message includes the last time the user made a public action if:
+	 * * The target has made at least one edit or log
+	 * * The target of the check is neither an IP range or XFF IP / IP range
 	 *
 	 * @inheritDoc
 	 */
 	protected function getEmptyBody(): string {
 		if ( !$this->xfor ) {
-			// Only attempt to find the last edit or logged action timestamp if the
-			// target is a user or an IP. If the target is a XFF then skip this.
-			$user = $this->userIdentityLookup->getUserIdentityByName( $this->target->getName() );
-
-			$lastEdit = max(
+			$lastActionTimestamp = max(
 				$this->mDb->newSelectQueryBuilder()
 					->select( 'rev_timestamp' )
 					->from( 'revision' )
@@ -328,15 +324,13 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 					->fetchField()
 			);
 
-			if ( $lastEdit ) {
-				$lastEditTime = wfTimestamp( TS_MW, $lastEdit );
+			if ( $lastActionTimestamp ) {
 				$lang = $this->getLanguage();
 				$contextUser = $this->getUser();
-				// FIXME: don't pass around parsed messages
 				return $this->msg(
 					'checkuser-nomatch-edits',
-					$lang->userDate( $lastEditTime, $contextUser ),
-					$lang->userTime( $lastEditTime, $contextUser )
+					$lang->userDate( $lastActionTimestamp, $contextUser ),
+					$lang->userTime( $lastActionTimestamp, $contextUser )
 				)->parseAsBlock() . "\n";
 			}
 		}

@@ -72,7 +72,7 @@
 	"checkuser-range-outside-limit": "The range $1 is outside the allowed limits.",
 	"checkuser-empty": "The log contains no items.",
 	"checkuser-nomatch": "No matches found.",
-	"checkuser-nomatch-edits": "No matches found.\nLast edit was on $1 at $2.",
+	"checkuser-nomatch-edits": "No matches found.\nLast edit or logged action was on $1 at $2.",
 	"checkuser-check": "Check",
 	"checkuser-toollink-check": "check",
 	"checkuser-check-this-user": "Check this user",

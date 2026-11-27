@@ -39,7 +39,6 @@ use MediaWiki\User\UserEditTracker;
 use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserGroupManager;
 use MediaWiki\User\UserIdentity;
-use MediaWiki\User\UserIdentityLookup;
 use MediaWiki\User\UserIdentityValue;
 use MediaWiki\WikiMap\WikiMap;
 use Wikimedia\IPUtils;
@@ -97,7 +96,6 @@ class CheckUserGetUsersPager extends AbstractCheckUserPager implements CheckUser
 		CentralIdLookup $centralIdLookup,
 		IConnectionProvider $dbProvider,
 		SpecialPageFactory $specialPageFactory,
-		UserIdentityLookup $userIdentityLookup,
 		UserFactory $userFactory,
 		CheckUserLogService $checkUserLogService,
 		CheckUserLookupUtils $checkUserLookupUtils,
@@ -126,7 +124,6 @@ class CheckUserGetUsersPager extends AbstractCheckUserPager implements CheckUser
 			$centralIdLookup,
 			$dbProvider,
 			$specialPageFactory,
-			$userIdentityLookup,
 			$checkUserLogService,
 			$userFactory,
 			$checkUserLookupUtils,
