@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\CheckUser\Tests\Integration\CheckUser\Pagers;
 
 use CentralAuthTestUser;
+use ManualLogEntry;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\CheckUser\HookHandler\Preferences;
 use MediaWiki\Extension\CheckUser\Services\TokenManager;
@@ -66,7 +67,6 @@ class AbstractCheckUserPagerTest extends MediaWikiIntegrationTestCase {
 			$services->getCentralIdLookup(),
 			$services->getConnectionProvider(),
 			$services->getSpecialPageFactory(),
-			$services->getUserIdentityLookup(),
 			$services->getService( 'CheckUserLogService' ),
 			$services->getUserFactory(),
 			$services->get( 'CheckUserLookupUtils' ),
@@ -132,7 +132,7 @@ class AbstractCheckUserPagerTest extends MediaWikiIntegrationTestCase {
 		];
 	}
 
-	public function testGetEmptyBodyNoCheckLast() {
+	public function testGetEmptyBodyForTargetWithNoEditsOrLogActions(): void {
 		$object = $this->setUpObject();
 		$object->target = UserIdentityValue::newRegistered( 1, 'test' );
 		$object->xfor = false;
@@ -140,6 +140,89 @@ class AbstractCheckUserPagerTest extends MediaWikiIntegrationTestCase {
 			wfMessage( 'checkuser-nomatch' )->parseAsBlock() . "\n",
 			$object->getEmptyBody(),
 			'The checkuser-nomatch message should have been returned.'
+		);
+	}
+
+	/** @dataProvider provideGetEmptyBodyForTargetWithEditsOrLogActions */
+	public function testGetEmptyBodyForTargetWithEditsOrLogActions(
+		?string $editTimestamp,
+		?string $logTimestamp,
+		string $expectedTimestamp
+	): void {
+		$targetUser = $this->getTestUser()->getUser();
+		if ( $editTimestamp !== null ) {
+			ConvertibleTimestamp::setFakeTime( $editTimestamp );
+			$this->editPage(
+				'AbstractCheckUserPagerTest',
+				'Test content ' . $editTimestamp,
+				'',
+				NS_MAIN,
+				$targetUser
+			);
+		}
+		if ( $logTimestamp !== null ) {
+			$logEntry = new ManualLogEntry( 'phpunit', 'test' );
+			$logEntry->setPerformer( $targetUser );
+			$logEntry->setTarget( Title::newFromText( 'AbstractCheckUserPagerTest' ) );
+			$logEntry->setTimestamp( $logTimestamp );
+			$logEntry->insert( $this->getDb() );
+		}
+		ConvertibleTimestamp::setFakeTime( false );
+
+		$object = $this->setUpObject();
+		$object->target = $targetUser;
+		$object->xfor = false;
+
+		$contextLanguage = RequestContext::getMain()->getLanguage();
+		$contextUser = RequestContext::getMain()->getUser();
+		$this->assertSame(
+			wfMessage(
+				'checkuser-nomatch-edits',
+				$contextLanguage->userDate( $expectedTimestamp, $contextUser ),
+				$contextLanguage->userTime( $expectedTimestamp, $contextUser )
+			)->parseAsBlock() . "\n",
+			$object->getEmptyBody(),
+			'The checkuser-nomatch-edits message should contain the time of the last edit or logged action.'
+		);
+	}
+
+	public static function provideGetEmptyBodyForTargetWithEditsOrLogActions(): array {
+		return [
+			'Target has only an edit' => [
+				'editTimestamp' => '20250102030405',
+				'logTimestamp' => null,
+				'expectedTimestamp' => '20250102030405',
+			],
+			'Target has only a logged action' => [
+				'editTimestamp' => null,
+				'logTimestamp' => '20250203040506',
+				'expectedTimestamp' => '20250203040506',
+			],
+			'Target edit is more recent than their logged action' => [
+				'editTimestamp' => '20250304050607',
+				'logTimestamp' => '20240304050607',
+				'expectedTimestamp' => '20250304050607',
+			],
+			'Target logged action is more recent than their edit' => [
+				'editTimestamp' => '20240405060708',
+				'logTimestamp' => '20250405060708',
+				'expectedTimestamp' => '20250405060708',
+			],
+		];
+	}
+
+	public function testGetEmptyBodyForXffTargetWithEdits(): void {
+		$this->disableAutoCreateTempUser();
+		$ipTarget = $this->getServiceContainer()->getUserFactory()->newAnonymous( '1.2.3.4' );
+		$this->editPage( 'AbstractCheckUserPagerTest', 'Test content', '', NS_MAIN, $ipTarget );
+
+		$object = $this->setUpObject();
+		$object->target = $ipTarget;
+		$object->xfor = true;
+		$this->assertSame(
+			wfMessage( 'checkuser-nomatch' )->parseAsBlock() . "\n",
+			$object->getEmptyBody(),
+			'The checkuser-nomatch message should be returned for XFF checks, even if the IP has edits.'
 		);
 	}
 
