@@ -48,6 +48,7 @@ use Wikimedia\HtmlArmor\HtmlArmor;
 use Wikimedia\IPUtils;
 use Wikimedia\Rdbms\FakeResultWrapper;
 use Wikimedia\Rdbms\IConnectionProvider;
+use Wikimedia\Rdbms\IExpression;
 use Wikimedia\Rdbms\IResultWrapper;
 use Wikimedia\Rdbms\SelectQueryBuilder;
 
@@ -653,6 +654,34 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 	 * must have this information to return the correct query info.
 	 */
 	abstract public function getQueryInfo( ?string $table = null );
+
+	/**
+	 * Returns the {@link IExpression} for a condition that excludes temporary accounts if the
+	 * "Hide temporary accounts" filter is enabled. Otherwise returns `null`.
+	 *
+	 * @param string $table One of the tables in {@link CheckUserQueryInterface::RESULT_TABLES}
+	 */
+	protected function getHideTemporaryAccountsExpr( string $table ): ?IExpression {
+		// Hide temporary accounts if requested (this is set to false by default)
+		if (
+			!$this->tempUserConfig->isKnown() ||
+			!IPUtils::isIPAddress( $this->target->getName() ) ||
+			!$this->opts->getValue( 'wpHideTemporaryAccounts' )
+		) {
+			return null;
+		}
+
+		$temporaryAccountsFilterExpr = $this->tempUserConfig->getMatchCondition(
+			$this->getDatabase(),
+			'actor_name',
+			IExpression::NOT_LIKE
+		);
+		if ( $table === self::PRIVATE_LOG_EVENT_TABLE ) {
+			$temporaryAccountsFilterExpr = $this->getDatabase()->expr( 'cupe_actor', '=', null )
+				->orExpr( $temporaryAccountsFilterExpr );
+		}
+		return $temporaryAccountsFilterExpr;
+	}
 
 	/**
 	 * Get the query info specific to cu_changes that will

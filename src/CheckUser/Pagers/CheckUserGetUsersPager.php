@@ -44,7 +44,6 @@ use MediaWiki\User\UserIdentityValue;
 use MediaWiki\WikiMap\WikiMap;
 use Wikimedia\IPUtils;
 use Wikimedia\Rdbms\IConnectionProvider;
-use Wikimedia\Rdbms\IExpression;
 
 class CheckUserGetUsersPager extends AbstractCheckUserPager implements CheckUsernameResultInterface {
 	/** @var bool Whether the user performing this check has the block right. */
@@ -507,22 +506,9 @@ class CheckUserGetUsersPager extends AbstractCheckUserPager implements CheckUser
 			$queryInfo['conds'][] = $ipExpr;
 		}
 
-		// Hide temporary accounts if requested (this is set to false by default)
-		if (
-			$this->tempUserConfig->isKnown() &&
-			IPUtils::isIPAddress( $this->target->getName() ) &&
-			$this->opts->getValue( 'wpHideTemporaryAccounts' )
-		) {
-			$temporaryAccountsFilterExpr = $this->tempUserConfig->getMatchCondition(
-				$this->getDatabase(),
-				'actor_name',
-				IExpression::NOT_LIKE
-			);
-			if ( $table === self::PRIVATE_LOG_EVENT_TABLE ) {
-				$temporaryAccountsFilterExpr = $this->getDatabase()->expr( 'cupe_actor', '=', null )
-					->orExpr( $temporaryAccountsFilterExpr );
-			}
-			$queryInfo['conds'][] = $temporaryAccountsFilterExpr;
+		$hideTemporaryAccountsExpr = $this->getHideTemporaryAccountsExpr( $table );
+		if ( $hideTemporaryAccountsExpr !== null ) {
+			$queryInfo['conds'][] = $hideTemporaryAccountsExpr;
 		}
 
 		return $queryInfo;

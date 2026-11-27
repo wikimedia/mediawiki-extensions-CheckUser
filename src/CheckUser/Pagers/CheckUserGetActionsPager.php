@@ -50,7 +50,6 @@ use stdClass;
 use Wikimedia\HtmlArmor\HtmlArmor;
 use Wikimedia\IPUtils;
 use Wikimedia\Rdbms\IConnectionProvider;
-use Wikimedia\Rdbms\IExpression;
 
 class CheckUserGetActionsPager extends AbstractCheckUserPager implements CheckUsernameResultInterface {
 
@@ -524,22 +523,9 @@ class CheckUserGetActionsPager extends AbstractCheckUserPager implements CheckUs
 			}
 		}
 
-		// Hide temporary accounts if requested (this is set to false by default)
-		if (
-			$this->tempUserConfig->isKnown() &&
-			IPUtils::isIPAddress( $this->target->getName() ) &&
-			$this->opts->getValue( 'wpHideTemporaryAccounts' )
-		) {
-			$temporaryAccountsFilterExpr = $this->tempUserConfig->getMatchCondition(
-				$this->getDatabase(),
-				'actor_name',
-				IExpression::NOT_LIKE
-			);
-			if ( $table === self::PRIVATE_LOG_EVENT_TABLE ) {
-				$temporaryAccountsFilterExpr = $this->getDatabase()->expr( 'cupe_actor', '=', null )
-					->orExpr( $temporaryAccountsFilterExpr );
-			}
-			$queryInfo['conds'][] = $temporaryAccountsFilterExpr;
+		$hideTemporaryAccountsExpr = $this->getHideTemporaryAccountsExpr( $table );
+		if ( $hideTemporaryAccountsExpr !== null ) {
+			$queryInfo['conds'][] = $hideTemporaryAccountsExpr;
 		}
 
 		return $queryInfo;
