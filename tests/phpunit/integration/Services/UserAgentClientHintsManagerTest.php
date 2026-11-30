@@ -237,6 +237,37 @@ class UserAgentClientHintsManagerTest extends MediaWikiIntegrationTestCase {
 		ConvertibleTimestamp::setFakeTime( false );
 	}
 
+	public function testDeleteOrphanedMapRowsKeepsRowsForRevisionsOfDeletedPages(): void {
+		$this->overrideConfigValue( 'CUDMaxAge', 100 );
+		$page = $this->getExistingTestPage();
+		$revisionId = $page->getLatest();
+		/** @var UserAgentClientHintsManager $userAgentClientHintsManager */
+		$userAgentClientHintsManager = $this->getServiceContainer()->get( 'UserAgentClientHintsManager' );
+		$userAgentClientHintsManager->insertClientHintValues(
+			self::getExampleClientHintsDataObjectFromJsApi(),
+			$revisionId,
+			'revision'
+		);
+		$this->deletePage( $page );
+		$this->assertSame(
+			0,
+			$userAgentClientHintsManager->deleteOrphanedMapRows(),
+			'Map rows for a recent revision of a deleted page should not be deleted as orphaned.'
+		);
+		$this->assertRowCount(
+			11,
+			'cu_useragent_clienthints_map',
+			'*',
+			'The map rows for the revision of the deleted page should still exist.'
+		);
+		ConvertibleTimestamp::setFakeTime( ConvertibleTimestamp::time() + 201 );
+		$this->assertSame(
+			11,
+			$userAgentClientHintsManager->deleteOrphanedMapRows(),
+			'Map rows for an old revision of a deleted page should be deleted as orphaned.'
+		);
+	}
+
 	public function testDeleteOrphanedMapRowsForCuLogEventRows() {
 		// Set a fake expiry age.
 		$this->overrideConfigValue( 'CUDMaxAge', 100 );

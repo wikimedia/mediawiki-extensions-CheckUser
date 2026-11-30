@@ -11,6 +11,7 @@ use MediaWiki\Extension\CheckUser\ClientHints\ClientHintsReferenceIds;
 use MediaWiki\Language\Language;
 use MediaWiki\Logging\DatabaseLogEntry;
 use MediaWiki\MainConfigNames;
+use MediaWiki\Revision\ArchivedRevisionLookup;
 use MediaWiki\Revision\RevisionLookup;
 use Psr\Log\LoggerInterface;
 use StatusValue;
@@ -68,6 +69,7 @@ class UserAgentClientHintsManager {
 	public function __construct(
 		private readonly IConnectionProvider $dbProvider,
 		private readonly RevisionLookup $revisionLookup,
+		private readonly ArchivedRevisionLookup $archivedRevisionLookup,
 		private readonly ServiceOptions $options,
 		private readonly LoggerInterface $logger,
 		private readonly Language $contentLanguage,
@@ -351,8 +353,11 @@ class UserAgentClientHintsManager {
 		// row should have already been deleted.
 		$associatedTimestamp = null;
 		if ( $mappingId === self::IDENTIFIER_CU_CHANGES ) {
-			// Get the timestamp from the revision lookup service
+			// Get the timestamp of the revision from the lookup services
 			$associatedTimestamp = $this->revisionLookup->getRevisionById( $referenceId )
+				?->getTimestamp();
+			$associatedTimestamp ??= $this->archivedRevisionLookup
+				->getArchivedRevisionRecord( null, $referenceId )
 				?->getTimestamp();
 		} elseif ( $mappingId === self::IDENTIFIER_CU_LOG_EVENT ) {
 			// Get the timestamp from using DatabaseLogEntry::newFromId

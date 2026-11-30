@@ -871,6 +871,7 @@ return [
 		return new UserAgentClientHintsManager(
 			$services->getConnectionProvider(),
 			$services->getRevisionStore(),
+			$services->getArchivedRevisionLookup(),
 			new ServiceOptions(
 				UserAgentClientHintsManager::CONSTRUCTOR_OPTIONS,
 				$services->getMainConfig()
