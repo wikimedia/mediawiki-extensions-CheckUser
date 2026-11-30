@@ -68,7 +68,7 @@
 				</a>{{ idx < visibleActiveWikis.length - 1 ? ', ' : '' }}
 			</template>
 			<cdx-button
-				v-if="activeWikisList.length > 10"
+				v-if="hasHiddenActiveWikis"
 				action="progressive"
 				weight="quiet"
 				size="small"
@@ -90,7 +90,7 @@
 </template>
 
 <script>
-const { computed, ref, watch } = require( 'vue' );
+const { computed, ref } = require( 'vue' );
 const { CdxButton } = require( '../codex.js' );
 const {
 	cdxIconAlert,
@@ -110,6 +110,8 @@ const InfoRowWithLinks = require( './InfoRowWithLinks.vue' );
 const UserActivityChart = require( './UserActivityChart.vue' );
 const SharedBlockedAccounts = require( './SharedBlockedAccounts.vue' );
 const useInstrument = require( '../composables/useInstrument.js' );
+
+const MAX_COLLAPSED_ACTIVE_WIKIS = 10;
 
 // @vue/component
 module.exports = exports = {
@@ -276,18 +278,20 @@ module.exports = exports = {
 		const activeWikisList = computed( () => Object.keys( props.activeWikis ).map(
 			( wikiId ) => ( { wikiId, url: props.activeWikis[ wikiId ] } )
 		) );
+		const hasHiddenActiveWikis = computed(
+			() => activeWikisList.value.length > MAX_COLLAPSED_ACTIVE_WIKIS
+		);
 		const showAllActiveWikis = ref( false );
 		const visibleActiveWikis = computed( () => showAllActiveWikis.value ?
-			activeWikisList.value : activeWikisList.value.slice( 0, 10 )
+			activeWikisList.value : activeWikisList.value.slice( 0, MAX_COLLAPSED_ACTIVE_WIKIS )
 		);
 		const activeWikisToggleLabel = computed( () => {
-			const count = mw.language.convertNumber( activeWikisList.value.length - 10 );
+			const count = mw.language.convertNumber(
+				activeWikisList.value.length - MAX_COLLAPSED_ACTIVE_WIKIS
+			);
 			return showAllActiveWikis.value ?
 				mw.msg( 'checkuser-userinfocard-active-wikis-showless', count ) :
 				mw.msg( 'checkuser-userinfocard-active-wikis-showmore', count );
-		} );
-		watch( () => props.username, () => {
-			showAllActiveWikis.value = false;
 		} );
 
 		const pastBlocksLink = mw.Title.makeTitle( -1, 'Log/block' ).getUrl(
@@ -633,6 +637,7 @@ module.exports = exports = {
 			formattedGlobalGroups,
 			activeWikisLabel,
 			activeWikisList,
+			hasHiddenActiveWikis,
 			visibleActiveWikis,
 			showAllActiveWikis,
 			activeWikisToggleLabel,

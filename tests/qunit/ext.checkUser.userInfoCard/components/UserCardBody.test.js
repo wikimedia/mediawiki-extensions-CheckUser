@@ -443,6 +443,68 @@ QUnit.test( 'renders active wikis as links with correct URLs', ( assert ) => {
 	assert.strictEqual( wikiLinks[ 1 ].attributes( 'href' ), 'https://de.wikipedia.org', 'Second link has correct URL' );
 } );
 
+function makeActiveWikis( count ) {
+	const activeWikis = {};
+	for ( let i = 0; i < count; i++ ) {
+		const wikiId = 'wiki' + String( i ).padStart( 2, '0' );
+		activeWikis[ wikiId ] = 'https://' + wikiId + '.example.org';
+	}
+	return activeWikis;
+}
+
+QUnit.test( 'renders all active wikis and no toggle button for 10 or fewer wikis', ( assert ) => {
+	const wrapper = mountComponent( { activeWikis: makeActiveWikis( 10 ) } );
+
+	assert.strictEqual(
+		wrapper.findAll( '.ext-checkuser-userinfocard-active-wikis a' ).length,
+		10,
+		'All wiki links are rendered'
+	);
+	assert.false(
+		wrapper.findComponent( { name: 'CdxButton' } ).exists(),
+		'Toggle button is not rendered'
+	);
+} );
+
+QUnit.test( 'collapses active wikis and toggles them for more than 10 wikis', async ( assert ) => {
+	const wrapper = mountComponent( { activeWikis: makeActiveWikis( 13 ) } );
+
+	let wikiLinks = wrapper.findAll( '.ext-checkuser-userinfocard-active-wikis a' );
+	assert.strictEqual( wikiLinks.length, 10, 'Only the first 10 wiki links are rendered' );
+	assert.strictEqual( wikiLinks[ 9 ].text(), 'wiki09', 'Last visible link is the tenth wiki' );
+
+	const button = wrapper.findComponent( { name: 'CdxButton' } );
+	assert.true( button.exists(), 'Toggle button is rendered' );
+	assert.strictEqual( button.attributes( 'aria-expanded' ), 'false', 'Button is not expanded' );
+	assert.strictEqual(
+		wrapper.vm.activeWikisToggleLabel,
+		'(checkuser-userinfocard-active-wikis-showmore: 3)',
+		'Button label shows the number of hidden wikis'
+	);
+
+	button.vm.$emit( 'click' );
+	await wrapper.vm.$nextTick();
+
+	wikiLinks = wrapper.findAll( '.ext-checkuser-userinfocard-active-wikis a' );
+	assert.strictEqual( wikiLinks.length, 13, 'All wiki links are rendered after expanding' );
+	assert.strictEqual( button.attributes( 'aria-expanded' ), 'true', 'Button is expanded' );
+	assert.strictEqual(
+		wrapper.vm.activeWikisToggleLabel,
+		'(checkuser-userinfocard-active-wikis-showless: 3)',
+		'Button label offers to hide the extra wikis'
+	);
+
+	button.vm.$emit( 'click' );
+	await wrapper.vm.$nextTick();
+
+	assert.strictEqual(
+		wrapper.findAll( '.ext-checkuser-userinfocard-active-wikis a' ).length,
+		10,
+		'Wiki links are collapsed again after the second click'
+	);
+	assert.strictEqual( button.attributes( 'aria-expanded' ), 'false', 'Button is collapsed again' );
+} );
+
 QUnit.test( 'renders UserActivityChart when recentLocalEdits is not empty', ( assert ) => {
 	const wrapper = mountComponent( {
 		recentLocalEdits: sampleRecentEdits,
