@@ -318,7 +318,7 @@ class SpecialSuggestedInvestigationsTest extends SpecialPageTestBase {
 		$context->setUser( $this->getTestUser( [ 'checkuser' ] )->getUser() );
 		$context->setLanguage( 'qqx' );
 
-		/** @var $webResponse WebResponse */
+		/** @var WebResponse $webResponse */
 		[ $html, $webResponse ] = $this->executeSpecialPage(
 			'detail/abcxyz',
 			new FauxRequest(),
@@ -342,7 +342,7 @@ class SpecialSuggestedInvestigationsTest extends SpecialPageTestBase {
 		$context->setUser( $this->getTestUser( [ 'checkuser' ] )->getUser() );
 		$context->setLanguage( 'qqx' );
 
-		/** @var $webResponse WebResponse */
+		/** @var WebResponse $webResponse */
 		[ $html, $webResponse ] = $this->executeSpecialPage(
 			'unknown',
 			new FauxRequest(),

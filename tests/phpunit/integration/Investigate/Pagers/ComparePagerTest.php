@@ -68,7 +68,7 @@ class ComparePagerTest extends MediaWikiIntegrationTestCase {
 		$objectUnderTest = TestingAccessWrapper::newFromObject( $this->getObjectUnderTest() );
 		// Set the $row as an object to mCurrentRow for access by ::formatValue.
 		$objectUnderTest->mCurrentRow = (object)$row;
-		/** @var $objectUnderTest ComparePager */
+		/** @var ComparePager $objectUnderTest */
 		$this->assertSame(
 			$expectedFormattedValue,
 			$objectUnderTest->formatValue( $name, $row[$name] ?? null ),
@@ -166,7 +166,7 @@ class ComparePagerTest extends MediaWikiIntegrationTestCase {
 			$formattedClientHints
 		);
 		$objectUnderTest->mCurrentRow = (object)[ 'client_hints_references' => $clientHintsReferences ];
-		/** @var $objectUnderTest ComparePager */
+		/** @var ComparePager $objectUnderTest */
 		$this->assertSame(
 			$expectedFormattedValue,
 			$objectUnderTest->formatValue( 'client_hints', $clientHintsReferences ),
@@ -244,7 +244,7 @@ class ComparePagerTest extends MediaWikiIntegrationTestCase {
 		$objectUnderTest->mCurrentRow = (object)$row;
 		$objectUnderTest->filteredTargets = $filteredTargets;
 		$objectUnderTest->ipTotalActions = $ipTotalActions;
-		/** @var $objectUnderTest ComparePager */
+		/** @var ComparePager $objectUnderTest */
 		$actualCellAttrs = $objectUnderTest->getCellAttrs( $name, $row[$name] ?? null );
 		foreach ( $expectedClasses as $class ) {
 			$this->assertStringContainsString(
@@ -370,7 +370,7 @@ class ComparePagerTest extends MediaWikiIntegrationTestCase {
 		);
 		$clientHintsReferences = UserAgentClientHintsManager::IDENTIFIER_CU_CHANGES . ':5';
 		$objectUnderTest->mCurrentRow = (object)[ 'client_hints_references' => $clientHintsReferences ];
-		/** @var $objectUnderTest ComparePager */
+		/** @var ComparePager $objectUnderTest */
 		$actualCellAttrs = $objectUnderTest->getCellAttrs( 'client_hints', $clientHintsReferences );
 
 		$expectedClasses = [

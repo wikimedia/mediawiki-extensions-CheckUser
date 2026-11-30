@@ -428,7 +428,7 @@ class SpecialInvestigateTest extends FormSpecialPageTestCase {
 			$html,
 			'The form should not be displayed after submitting the form using POST, as it causes a redirect.'
 		);
-		/** @var $response FauxResponse */
+		/** @var FauxResponse $response */
 		$this->assertNotEmpty(
 			$response->getHeader( 'Location' ),
 			'The response should be a redirect after submitting the form using POST.'
@@ -459,7 +459,7 @@ class SpecialInvestigateTest extends FormSpecialPageTestCase {
 			$html,
 			'The form should not be displayed after submitting the form using POST, as it causes a redirect.'
 		);
-		/** @var $response FauxResponse */
+		/** @var FauxResponse $response */
 		$this->assertNotEmpty(
 			$response->getHeader( 'Location' ),
 			'The response should be a redirect after submitting the form using POST.'

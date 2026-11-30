@@ -113,7 +113,7 @@ class CompareServiceTest extends MediaWikiIntegrationTestCase {
 				]
 			);
 
-		/** @var $tempUserConfig TempUserConfig */
+		/** @var TempUserConfig $tempUserConfig */
 		$tempUserConfig = $this->getServiceContainer()->get( 'TempUserConfig' );
 
 		$compareService = new CompareService(
