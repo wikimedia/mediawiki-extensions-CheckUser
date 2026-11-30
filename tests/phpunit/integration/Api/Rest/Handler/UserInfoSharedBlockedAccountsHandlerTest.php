@@ -167,6 +167,43 @@ class UserInfoSharedBlockedAccountsHandlerTest extends MediaWikiIntegrationTestC
 		);
 	}
 
+	public function testAccessDeniedForSitewideBlockedCheckUser(): void {
+		$viewer = $this->getMutableTestUser( [ 'checkuser' ] )->getUser();
+		$this->blockUser( $viewer );
+
+		$this->expectExceptionObject(
+			new LocalizedHttpException( new MessageValue( 'checkuser-rest-access-denied-blocked-user' ), 403 )
+		);
+
+		$this->executeWithTarget(
+			$this->getObjectUnderTest(),
+			$this->getTestUser()->getUser()->getName(),
+			$this->getServiceContainer()->getUserFactory()->newFromId( $viewer->getId() )
+		);
+	}
+
+	public function testAccessAllowedForPartiallyBlockedCheckUser(): void {
+		$viewer = $this->getMutableTestUser( [ 'checkuser' ] )->getUser();
+		$this->blockUser(
+			$viewer,
+			'infinity',
+			[ 'isPartial' => true ],
+			[ new NamespaceRestriction( 0, NS_TALK ) ]
+		);
+
+		$payload = $this->executeWithTarget(
+			$this->getObjectUnderTest(),
+			$this->getTestUser()->getUser()->getName(),
+			$this->getServiceContainer()->getUserFactory()->newFromId( $viewer->getId() )
+		);
+
+		$this->assertSame(
+			[ 'count' => 0, 'complete' => true ],
+			$payload['ip'],
+			'A partially blocked checkuser should still get the shared blocked account counts'
+		);
+	}
+
 	public function testTargetDoesNotExist() {
 		$this->expectExceptionObject(
 			new LocalizedHttpException( new MessageValue( 'checkuser-rest-userinfo-user-not-found' ), 404 )

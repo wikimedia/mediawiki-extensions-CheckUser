@@ -147,6 +147,13 @@ class UserInfoSharedBlockedAccountsHandler extends SimpleHandler {
 			);
 		}
 
+		if ( $authority->getBlock()?->isSitewide() ) {
+			throw new LocalizedHttpException(
+				new MessageValue( 'checkuser-rest-access-denied-blocked-user' ),
+				403
+			);
+		}
+
 		$performingUser = $this->userFactory->newFromUserIdentity( $authority->getUser() );
 		if ( $performingUser->pingLimiter( 'checkuser-userinfo' ) ) {
 			$this->instrumentation->onRateLimited();

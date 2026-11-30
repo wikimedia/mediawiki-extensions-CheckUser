@@ -7,6 +7,7 @@ namespace MediaWiki\Extension\CheckUser\Tests\Integration\Services;
 use CentralAuthTestUser;
 use GrowthExperiments\UserImpact\ComputedUserImpactLookup;
 use GrowthExperiments\UserImpact\UserImpact;
+use MediaWiki\Block\Restriction\NamespaceRestriction;
 use MediaWiki\ChangeTags\ChangeTagsStore;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Config\SiteConfiguration;
@@ -659,6 +660,49 @@ class CheckUserUserInfoCardServiceTest extends MediaWikiIntegrationTestCase {
 				$user
 			)
 		);
+	}
+
+	/** @dataProvider provideCheckUserDataPointsForBlockedViewer */
+	public function testCheckUserDataPointsForBlockedViewer( bool $isBlockSitewide, bool $expectData ): void {
+		// CheckUserUserInfoCardService has dependencies provided by the GrowthExperiments extension
+		$this->markTestSkippedIfExtensionNotLoaded( 'GrowthExperiments' );
+		$viewer = $this->getMutableTestUser( [ 'checkuser' ] )->getUser();
+		$this->getServiceContainer()->getDatabaseBlockStore()->insertBlockWithParams( [
+			'targetUser' => $viewer,
+			'by' => $this->getTestSysop()->getUser(),
+			'expiry' => 'infinity',
+			'sitewide' => $isBlockSitewide,
+			'restrictions' => $isBlockSitewide ? [] : [ new NamespaceRestriction( 0, NS_TALK ) ],
+		] );
+		$viewer = $this->getServiceContainer()->getUserFactory()->newFromId( $viewer->getId() );
+
+		$target = $this->getMutableTestUser()->getUser();
+		$this->getDb()->newInsertQueryBuilder()
+			->insertInto( 'cu_log' )
+			->row( [
+				'cul_target_text' => $target->getName(),
+				'cul_target_id' => $target->getId(),
+				'cul_timestamp' => $this->getDb()->timestamp( '20250611000000' ),
+				'cul_type' => 'userips',
+				'cul_reason_id' => 1,
+				'cul_reason_plaintext_id' => 1,
+				'cul_actor' => $viewer->getActorId(),
+			] )
+			->caller( __METHOD__ )
+			->execute();
+
+		$result = $this->getObjectUnderTest()->getUserInfo( $viewer, $target );
+
+		foreach ( [ 'hasCheckUserData', 'checkUserChecks', 'checkUserLastCheck' ] as $key ) {
+			$this->assertSame( $expectData, array_key_exists( $key, $result ) );
+		}
+	}
+
+	public static function provideCheckUserDataPointsForBlockedViewer(): array {
+		return [
+			'Viewer is partially blocked' => [ 'isBlockSitewide' => false, 'expectData' => true ],
+			'Viewer is sitewide blocked' => [ 'isBlockSitewide' => true, 'expectData' => false ],
+		];
 	}
 
 	public function testHasCheckUserDataDataPointForPrivateEventOnly() {
