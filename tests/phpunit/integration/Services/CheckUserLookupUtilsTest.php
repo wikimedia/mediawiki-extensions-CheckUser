@@ -358,7 +358,7 @@ class CheckUserLookupUtilsTest extends MediaWikiIntegrationTestCase {
 	public function testGetRevisionRecordForDeletedRevision() {
 		$title = PageReferenceValue::localReference( NS_MAIN, 'Testing' );
 		// Create a page and get the revision ID associated with the edit that created the page.
-		$editStatus = $this->editPage( $title, 'Testing', 0 );
+		$editStatus = $this->editPage( $title, 'Testing' );
 		$this->assertStatusGood( $editStatus );
 		$revId = $editStatus->getNewRevision()->getId();
 		// Delete the page we just created.
@@ -379,7 +379,7 @@ class CheckUserLookupUtilsTest extends MediaWikiIntegrationTestCase {
 	public function testGetRevisionRecordForRevision() {
 		$title = PageReferenceValue::localReference( NS_MAIN, 'Testing' );
 		// Create a page and get the revision ID associated with the edit that created the page.
-		$editStatus = $this->editPage( $title, 'Testing', 0 );
+		$editStatus = $this->editPage( $title, 'Testing' );
 		$this->assertStatusGood( $editStatus );
 		$revId = $editStatus->getNewRevision()->getId();
 
