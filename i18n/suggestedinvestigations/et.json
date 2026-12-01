@@ -12,7 +12,7 @@
 	"right-checkuser-suggested-investigations": "Vaadata läbi kontrollkasutaja [[Special:SuggestedInvestigations|soovitatavaid uurimisi]]",
 	"action-checkuser-suggested-investigations": "kontrollkasutaja soovitatavaid uurimisi läbi vaadata",
 	"checkuser-suggestedinvestigations": "Soovitatavad uurimised",
-	"checkuser-suggestedinvestigations-summary": "Siin leheküljel on kontrollkasutajatele kontrollimiseks ära toodud kontod, mis on märgitud automaatselt kahlaseks.",
+	"checkuser-suggestedinvestigations-summary": "Siin leheküljel on kontrollkasutajatele kontrollimiseks ära toodud kontod, mis on märgitud automaatselt kahtlaseks.",
 	"checkuser-suggestedinvestigations-private-data-warning": "See teave on ainult kasutajatele, kellel on kontrollkasutaja õigused. Ära jaga mittekontrollkasutajatega juhtumite koguarvusid ega teavet märkide tüüpide kohta.",
 	"checkuser-suggestedinvestigations-filter-button": "Filtreeri",
 	"checkuser-suggestedinvestigations-filter-dialog-close-button": "Sule",

@@ -62,7 +62,7 @@
 	"checkuser-range-outside-limit": "De Beräich $1 läit ausserhalb vun den zouléissege Limitten.",
 	"checkuser-empty": "Am Logbuch gëtt et keng Anträg.",
 	"checkuser-nomatch": "Et goufe keng Iwwereneestëmmunge fonnt.",
-	"checkuser-nomatch-edits": "Et gouf näischt sou fonnt.\nDéi lescht Ännerung war de() $1 ëm $2.",
+	"checkuser-nomatch-edits": "Näischt fonnt, wat passt.\nDéi lescht Ännerung oder geloggten Aktioun war de(n) $1 um $2.",
 	"checkuser-check": "Kontrolléieren",
 	"checkuser-toollink-check": "kontrolléieren",
 	"checkuser-check-this-user": "Dëse Benotzer iwwerpréiwen",

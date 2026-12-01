@@ -37,6 +37,7 @@
 	},
 	"checkuser-si-cases-link": "Casi SI",
 	"checkuser-suggestedinvestigations-autoclose-reason": "Chiuso automaticamente poiché tutte le utenze sono bloccate o locked",
+	"checkuser-suggestedinvestigations-date-created": "Creato: $1",
 	"checkuser-suggestedinvestigations-detail-view": "{{int:checkuser-suggestedinvestigations}}: caso n. $1",
 	"checkuser-suggestedinvestigations-detail-view-not-found": "{{int:checkuser-suggestedinvestigations}}: caso non trovato",
 	"checkuser-suggestedinvestigations-subpage-not-found": "{{int:checkuser-suggestedinvestigations}}: sottopagina non trovata",

@@ -72,6 +72,7 @@
 	"checkuser-suggestedinvestigations": "调查建议",
 	"checkuser-suggestedinvestigations-abuse-review-hits-link-text": "$1次滥用审查{{PLURAL:$1|触发}}",
 	"checkuser-suggestedinvestigations-autoclose-reason": "由于所有账号均已被封禁或锁定，已自动关闭。",
+	"checkuser-suggestedinvestigations-date-created": "创建于：$1",
 	"checkuser-suggestedinvestigations-detail-view": "{{int:checkuser-suggestedinvestigations}}：案例#$1",
 	"checkuser-suggestedinvestigations-detail-view-not-found": "{{int:checkuser-suggestedinvestigations}}：未找到案例",
 	"checkuser-suggestedinvestigations-detail-view-not-found-page-text": "无法找到包含URL标识符“$1”的案例。",

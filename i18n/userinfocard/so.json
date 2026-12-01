@@ -20,6 +20,8 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|Ku biiray}}: $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Ku biiray}}: 2005 ama ka hor",
 	"checkuser-userinfocard-active-wikis-label": "Wikiyada firfircoon",
+	"checkuser-userinfocard-active-wikis-showmore": "Muuji +$1 {{PLURAL:$1|wiki|wikiyada}}",
+	"checkuser-userinfocard-active-wikis-showless": "Qari $1 {{PLURAL:$1|wiki|wikiyada}} ee ugu dambeeya",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Xannibaadaha firfircoon ee dhammaan wikiyada: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Xannibaadaha firfircoon ee dhammaan wiki-yada: $1 ($2 ee wiki-kan)",
 	"checkuser-userinfocard-past-blocks": "Xannibaadihii hore: $1",

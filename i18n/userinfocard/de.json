@@ -44,6 +44,8 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|Beigetreten}}: $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Beigetreten}}: im Jahr 2005 oder früher",
 	"checkuser-userinfocard-active-wikis-label": "Aktive Wikis",
+	"checkuser-userinfocard-active-wikis-showmore": "Zeige +$1 {{PLURAL:$1|Wiki|Wikis}}",
+	"checkuser-userinfocard-active-wikis-showless": "Verberge +$1 {{PLURAL:$1|Wiki|Wikis}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Aktive Sperren aus allen Wikis: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Aktive Sperren von allen Wikis: $1 ($2 auf diesem Wiki)",
 	"checkuser-userinfocard-past-blocks": "Vergangene Sperren: $1",
