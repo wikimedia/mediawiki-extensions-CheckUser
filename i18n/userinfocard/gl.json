@@ -28,6 +28,8 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|Uniuse}} o $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Uniuse}} no ano 2005 ou antes",
 	"checkuser-userinfocard-active-wikis-label": "Wikis activos",
+	"checkuser-userinfocard-active-wikis-showmore": "Mostrar {{PLURAL:$1|un wiki|$1 wikis máis}}",
+	"checkuser-userinfocard-active-wikis-showless": "Agochar {{PLURAL:$1|o último wiki|os últimos $1 wikis}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Bloqueos activos de todos os wikis: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Bloqueos activos de todos os wikis: $1 ($2 neste wiki)",
 	"checkuser-userinfocard-past-blocks": "Bloqueos pasados: $1",

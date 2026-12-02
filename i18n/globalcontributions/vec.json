@@ -1,0 +1,32 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"checkuser-global-contributions-no-results-no-central-user": "<strong>Nisun rezultato corispondente a ła riserca</strong>. L'utensa \"$1\" no ła xe registrada.",
+	"checkuser-global-contributions-link": "contributi globali",
+	"checkuser-global-contributions-link-sidebar": "Contributi globali",
+	"checkuser-global-contributions-summary": "Otien i canbiamenti fati da na utensa in tuti i projeti wiki inte i ùltimi $1 {{PLURAL:$1|dì}}.",
+	"checkuser-global-contributions": "Serca contributi globali",
+	"checkuser-global-contributions-permission-error-title": "Eror de parmesso",
+	"checkuser-global-contributions-permission-error-description": "Par vardar i contributi globali, aceta l'acordo ne łe [[Special:GlobalPreferences|to preferense globali]].",
+	"checkuser-global-contributions-subtitle": "Rezultati dei ùltimi $1 {{PLURAL:$1|dì}}, par tute łe wiki indove che te ghè el dirito de vardar i contributi. Łimite de $2 {{PLURAL:$2|rezultato|rezultati}} par wiki.",
+	"checkuser-global-contributions-subtitle-account": "Rezultati dei ùltimi $1 {{PLURAL:$1|dì}}, par tute łe wiki. Łimite de $2 {{PLURAL:$2|rezultato|rezultati}} par wiki.",
+	"checkuser-global-contributions-target-label": "Nome de l'utensa, indiriso IP o intervalo:",
+	"checkuser-global-contributions-target-placeholder": "Nome de l'utensa, indiriso IP o intervalo",
+	"checkuser-global-contributions-search-form-wrapper": "Serca contributi globali",
+	"checkuser-global-contributions-results-title": "Contributi globali par $1",
+	"checkuser-global-contributions-no-results-no-permissions": "<strong>Nisun rezultato corispondente a ła riserca.</strong> Te podaria no ver el parmesso de vardar i indirisi IP doparà da łe utense tenporanee.",
+	"checkuser-global-contributions-no-results-no-global-preference": "<strong>Nisun rezultato corispondente a ła riserca.</strong> Sti rezultati i podaria èsar inconpleti parchè te ghè da acetar l'acordo ne łe [$1 to preferense globali].",
+	"checkuser-global-contributions-no-global-preference": "Sti rezultati i podaria èsar inconpleti parchè te ghè da acetar l'acordo ne łe [$1 to preferense globali].",
+	"checkuser-global-contributions-api-lookup-error": "Eror nel caregamento dei dati da certe wiki. Sti rezultati i xe inconpleti. <strong>Provar da novo podaria jutar.</strong>",
+	"checkuser-global-contributions-no-results-no-visible-contribs": "<strong>Nisun rezultato corispondente a ła riserca.</strong> L'utensa \"$1\" no ła ga contributi vizìbiłi.",
+	"checkuser-global-contributions-no-results-when-filters-applied": "<strong>Nisun rezultato corispondente a ła riserca.</strong> Te podaria catar contributi canbiando i paràmetri de riserca.",
+	"checkuser-global-contributions-page-when-no-namespace-translation-available": "Spasio dei nomi[$1]:$2",
+	"checkuser-ipinfo-global-contributions-url-text": "Varda i contributi globali",
+	"checkuser-ipinfo-global-contributions-label": "Contributi globali",
+	"checkuser-ipinfo-global-contributions-tooltip": "El nùmaro de canbiamenti fati da sto indiriso IP su pì wiki.",
+	"checkuser-ipinfo-global-contributions-value": "{{PLURAL:$1|$1 canbiamento global|$1 canbiamenti globali|0=Nisun canbiamento global}}",
+	"tooltip-t-global-contributions": "Lista dei contributi su tute łe wiki de {{GENDER:$1|sta utensa}}"
+}

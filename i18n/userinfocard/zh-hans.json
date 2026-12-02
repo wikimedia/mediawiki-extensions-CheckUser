@@ -81,6 +81,8 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|加入时间}}: $1（$2）",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|加入时间}}：2005年或以前",
 	"checkuser-userinfocard-active-wikis-label": "活跃的项目",
+	"checkuser-userinfocard-active-wikis-showmore": "显示+$1个{{PLURAL:$1|wiki}}",
+	"checkuser-userinfocard-active-wikis-showless": "隐藏最后$1个{{PLURAL:$1|wiki}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "所有wiki上的生效封禁数：$1个",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "所有wiki上的生效封禁数：$1个（其中$2个位于此wiki）",
 	"checkuser-userinfocard-past-blocks": "过去的封禁：$1",
