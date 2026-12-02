@@ -158,7 +158,9 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 				$target->getId() ? 'user' : 'ip',
 				$target->getName(),
 				$this->opts->getValue( 'reason' ),
-				$target->getId()
+				$target->getId(),
+				// Use null when not filtering by User-Agent, as an empty string means it was purged
+				userAgent: $this->getUserAgent() !== '' ? $this->getUserAgent() : null
 			);
 		}
 

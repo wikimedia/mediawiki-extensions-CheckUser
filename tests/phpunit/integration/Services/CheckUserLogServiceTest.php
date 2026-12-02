@@ -190,6 +190,36 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 			->assertFieldValue( $testUser->getActorId() );
 	}
 
+	/** @dataProvider provideAddLogEntryUserAgent */
+	public function testAddLogEntryUserAgent( ?string $userAgent ): void {
+		$this->setUpObject()->addLogEntry(
+			$this->getTestUser( 'checkuser' )->getUser(),
+			'ipusers',
+			'ip',
+			'127.0.0.1',
+			'',
+			userAgent: $userAgent
+		);
+		DeferredUpdates::doUpdates();
+		// Uses ::assertSame as ::assertFieldValue would not distinguish between null and an empty string
+		$this->assertSame(
+			$userAgent,
+			$this->newSelectQueryBuilder()
+				->select( 'cul_user_agent' )
+				->from( 'cu_log' )
+				->caller( __METHOD__ )
+				->fetchField()
+		);
+	}
+
+	public static function provideAddLogEntryUserAgent(): array {
+		return [
+			'No User-Agent string' => [ 'userAgent' => null ],
+			'User-Agent string provided' => [ 'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0' ],
+			'Purged User-Agent string' => [ 'userAgent' => '' ],
+		];
+	}
+
 	/** @dataProvider provideAddLogEntryReasonId */
 	public function testAddLogEntryReasonId( $reason, $expectedPlaintextReason ) {
 		$object = $this->setUpObject();

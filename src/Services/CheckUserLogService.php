@@ -54,9 +54,10 @@ class CheckUserLogService {
 	 * @param string $target
 	 * @param string $reason
 	 * @param int $targetID
+	 * @param string|null $userAgent The User-Agent string the check was filtered by, or null if the
+	 *    check was not filtered by a User-Agent string
 	 * @param bool $silenceReplicasOnlyExpectations Whether to silence {@link TransactionProfiler} warnings
 	 *    about making writes or accessing primary DB connections. Default this is not silenced.
-	 * @return void
 	 */
 	public function addLogEntry(
 		UserIdentity $user,
@@ -65,8 +66,9 @@ class CheckUserLogService {
 		string $target,
 		string $reason,
 		int $targetID = 0,
+		?string $userAgent = null,
 		bool $silenceReplicasOnlyExpectations = false
-	) {
+	): void {
 		if ( $targetType == 'ip' ) {
 			[ $rangeStart, $rangeEnd ] = IPUtils::parseRange( $target );
 			$targetHex = $rangeStart;
@@ -98,6 +100,7 @@ class CheckUserLogService {
 			'cul_target_hex' => $targetHex,
 			'cul_range_start' => $rangeStart,
 			'cul_range_end' => $rangeEnd,
+			'cul_user_agent' => $userAgent,
 		];
 
 		$plaintextReason = $this->getPlaintextReason( $reason );

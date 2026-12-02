@@ -308,7 +308,8 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			$testCheckUser,
 			'Test check',
 			self::$usernameTarget->getName(),
-			'userips'
+			'userips',
+			null
 		);
 	}
 
@@ -347,7 +348,7 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			$this->assertStringContainsString( self::$tempAccountTarget->getName(), $resultHtml );
 		}
 
-		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', '1.2.3.4', 'ipedits' );
+		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', '1.2.3.4', 'ipedits', null );
 	}
 
 	public static function provideSubmitFormForGetActionsCheckWithResults(): array {
@@ -385,7 +386,8 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			$testCheckUser,
 			'Test check',
 			self::$usernameTarget->getName(),
-			'useredits'
+			'useredits',
+			null
 		);
 	}
 
@@ -454,7 +456,7 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			$this->assertStringNotContainsString( 'mw-contributions-list', $resultHtml );
 		}
 
-		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', $target, $logType );
+		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', $target, $logType, trim( $userAgent ) );
 	}
 
 	public static function provideSubmitFormWithUserAgent(): array {
@@ -528,7 +530,7 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			$this->assertStringContainsString( '(checkuser-nomatch)', $resultHtml );
 		}
 
-		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', $target, 'userips' );
+		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', $target, 'userips', $userAgent );
 	}
 
 	public static function provideSubmitFormWithUserAgentForGetIPsCheck(): array {
@@ -543,6 +545,34 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 				'userAgent' => 'Second testing user agent',
 				'shouldExpectIPToBeShownInResults' => false,
 			],
+		];
+	}
+
+	/** @dataProvider provideSubmitFormWithUserAgentNotUsed */
+	public function testUserAgentNotLoggedWhenNotUsedInCheck(
+		bool $userAgentSearchEnabled,
+		string $userAgent
+	): void {
+		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', $userAgentSearchEnabled );
+
+		// We need to set a title in the RequestContext because the HTMLFieldsetCheckUser (used to make the
+		// checkuser helper) uses HTMLForm code which unconditionally uses the RequestContext title.
+		RequestContext::getMain()->setTitle( SpecialPage::getTitleFor( 'CheckUser' ) );
+
+		$testCheckUser = $this->getTestCheckUser();
+		$request = new FauxRequest(
+			[ 'checktype' => 'subipusers', 'reason' => 'Test check', 'useragent' => $userAgent ],
+			true
+		);
+		$this->executeSpecialPage( '1.2.3.4', $request, null, $testCheckUser );
+
+		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', '1.2.3.4', 'ipusers', null );
+	}
+
+	public static function provideSubmitFormWithUserAgentNotUsed(): array {
+		return [
+			'User-Agent search disabled' => [ 'userAgentSearchEnabled' => false, 'userAgent' => 'Testing user agent' ],
+			'User-Agent search enabled but field is empty' => [ 'userAgentSearchEnabled' => true, 'userAgent' => '' ],
 		];
 	}
 
@@ -648,7 +678,7 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			$this->assertStringContainsString( self::$tempAccountTarget->getName(), $resultHtml );
 		}
 
-		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', '1.2.3.4', 'ipusers' );
+		$this->verifyCheckUserLogEntryCreated( $testCheckUser, 'Test check', '1.2.3.4', 'ipusers', null );
 	}
 
 	public static function provideSubmitFormForGetUsersCheckWithResults(): array {
@@ -846,7 +876,8 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 		UserIdentity $expectedPerformer,
 		string $expectedReason,
 		string $expectedTarget,
-		string $expectedLogType
+		string $expectedLogType,
+		?string $expectedUserAgent
 	): void {
 		$this->newSelectQueryBuilder()
 			->select( [ 'actor_name', 'comment_text', 'cul_target_text', 'cul_type' ] )
@@ -857,6 +888,18 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			->assertRowValue( [
 				$expectedPerformer->getName(), $expectedReason, $expectedTarget, $expectedLogType,
 			] );
+
+		// Uses ::assertSame as ::assertRowValue would not distinguish between null and an empty string
+		$this->assertSame(
+			$expectedUserAgent,
+			$this->newSelectQueryBuilder()
+				->select( 'cul_user_agent' )
+				->from( 'cu_log' )
+				->where( [ 'cul_target_text' => $expectedTarget, 'cul_type' => $expectedLogType ] )
+				->caller( __METHOD__ )
+				->fetchField(),
+			'The cul_user_agent column of the log entry is not as expected'
+		);
 	}
 
 	public function addDBDataOnce(): void {
