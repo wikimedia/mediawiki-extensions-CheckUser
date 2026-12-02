@@ -416,7 +416,7 @@ class UserInfoCardButtonRendererTest extends MediaWikiUnitTestCase {
 		);
 	}
 
-	public function provideSuggestedInvestigationsNotEnabled(): array {
+	public static function provideSuggestedInvestigationsNotEnabled(): array {
 		return [
 			'SI disabled' => [
 				'siEnabled' => false,
