@@ -46,13 +46,17 @@ class AbstractCheckUserPagerTest extends MediaWikiUnitTestCase {
 	public function testGetTimeRangeStringFirstAndLastNotEqual() {
 		$object = $this->getMockBuilder( DeAbstractedCheckUserPager::class )
 			->disableOriginalConstructor()
-			->onlyMethods( [ 'msg' ] )
+			->onlyMethods( [ 'msg', 'getFormattedTimestamp' ] )
 			->getMock();
+		// Both ends are formatted to the user's time zone
+		$object->expects( $this->exactly( 2 ) )
+			->method( 'getFormattedTimestamp' )
+			->willReturnMap( [ [ '1653047635', 'mock_first' ], [ '1653077137', 'mock_last' ] ] );
 		// Mock the Message class to assert that the message is constructed correctly.
 		$mockMessage = $this->createMock( Message::class );
 		$mockMessage->expects( $this->once() )
-			->method( 'dateTimeParams' )
-			->with( '1653047635', '1653077137' )
+			->method( 'params' )
+			->with( 'mock_first', 'mock_last' )
 			->willReturnSelf();
 		$mockMessage->expects( $this->once() )
 			->method( 'escaped' )

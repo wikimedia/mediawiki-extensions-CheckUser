@@ -51,6 +51,7 @@ use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IExpression;
 use Wikimedia\Rdbms\IResultWrapper;
 use Wikimedia\Rdbms\SelectQueryBuilder;
+use Wikimedia\Timestamp\TimestampFormat as TS;
 
 abstract class AbstractCheckUserPager extends RangeChronologicalPager implements CheckUserQueryInterface {
 
@@ -195,7 +196,7 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 			return $this->getFormattedTimestamp( $first );
 		} else {
 			return $this->msg( 'checkuser-time-range' )
-				->dateTimeParams( $first, $last )
+				->params( $this->getFormattedTimestamp( $first ), $this->getFormattedTimestamp( $last ) )
 				->escaped();
 		}
 	}
@@ -284,7 +285,7 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 	 */
 	protected function getFormattedTimestamp( string $timestamp ): string {
 		return $this->getLanguage()->userTimeAndDate(
-			wfTimestamp( TS_MW, $timestamp ),
+			wfTimestamp( TS::MW, $timestamp ),
 			$this->getUser()
 		);
 	}
