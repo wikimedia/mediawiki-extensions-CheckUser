@@ -234,6 +234,7 @@ class CheckUserLogPager extends RangeChronologicalPager {
 				$userName,
 				$targetName
 			)->parse();
+		$rowContent .= $this->getUserAgentDescription( $row->cul_user_agent );
 		$rowContent .= $this->commentFormatter->formatBlock(
 			$this->commentStore->getComment( 'cul_reason', $row )->text
 		);
@@ -242,6 +243,29 @@ class CheckUserLogPager extends RangeChronologicalPager {
 			'data-mw-culogid' => $row->cul_id,
 		];
 		return Html::rawElement( 'li', $attribs, $rowContent ) . "\n";
+	}
+
+	/**
+	 * Returns HTML describing the User-Agent string that the check was filtered by for a given value
+	 * of the cul_user_agent column, which should be appended after the target of the check
+	 */
+	private function getUserAgentDescription( ?string $userAgent ): string {
+		if ( $userAgent === null ) {
+			return '';
+		}
+
+		if ( $userAgent === '' ) {
+			$message = $this->msg( 'checkuser-log-entry-useragent-purged' );
+		} else {
+			$message = $this->msg( 'checkuser-log-entry-useragent' )
+				->rawParams( Html::element( 'span', [ 'dir' => 'ltr' ], $userAgent ) );
+		}
+
+		return $this->msg( 'word-separator' )->escaped() . Html::rawElement(
+			'span',
+			[ 'class' => 'mw-checkuser-log-entry-useragent' ],
+			$message->parse()
+		);
 	}
 
 	/**
@@ -333,7 +357,7 @@ class CheckUserLogPager extends RangeChronologicalPager {
 	public function selectFields(): array {
 		return [
 			'cul_id', 'cul_timestamp', 'cul_type', 'cul_target_id',
-			'cul_target_text', 'actor_name', 'actor_user', 'actor_id',
+			'cul_target_text', 'cul_user_agent', 'actor_name', 'actor_user', 'actor_id',
 		];
 	}
 

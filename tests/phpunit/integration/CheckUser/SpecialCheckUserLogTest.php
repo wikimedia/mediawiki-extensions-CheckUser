@@ -10,6 +10,7 @@ use MediaWiki\Exception\UserBlockedError;
 use MediaWiki\Extension\CheckUser\CheckUser\SpecialCheckUserLog;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Extension\CheckUser\Tests\Integration\SuggestedInvestigations\SuggestedInvestigationsTestTrait;
+use MediaWiki\Html\Html;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use MediaWiki\User\User;
@@ -236,6 +237,58 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		$this->assertStringContainsString( 'mw-checkuser-log-highlight-entry', $html );
 	}
 
+	/** @dataProvider provideLogEntryWithUserAgent */
+	public function testLogEntryWithUserAgent(
+		callable $targetCallback,
+		?string $targetCheckReason,
+		?string $expectedUserAgentHtml
+	): void {
+		$request = new FauxRequest();
+		$request->setVal( 'cuSearch', $targetCallback() );
+		if ( $targetCheckReason !== null ) {
+			// Some targets may have multiple checks, so allow a reason filter to get a specific check for that target
+			$request->setVal( 'cuReasonSearch', $targetCheckReason );
+		}
+		[ $html ] = $this->executeSpecialPage( '', $request, null, $this->getTestCheckUser() );
+
+		$logEntry = $this->assertSelectorMatchesOneElementInNode(
+			DOMUtils::parseHTML( $html ),
+			'li[data-mw-culogid]'
+		);
+
+		$userAgentElement = DOMCompat::querySelector( $logEntry, '.mw-checkuser-log-entry-useragent' );
+		if ( $expectedUserAgentHtml === null ) {
+			$this->assertNull( $userAgentElement, 'User agent should not be shown if not set' );
+		} else {
+			$this->assertNotNull( $userAgentElement, 'User agent should be shown if set' );
+			$this->assertSame( $expectedUserAgentHtml, DOMCompat::getInnerHTML( $userAgentElement ) );
+		}
+	}
+
+	public static function provideLogEntryWithUserAgent(): array {
+		return [
+			'Check was not filtered by user agent' => [
+				'targetCallback' => static fn () => '127.0.3.4',
+				'targetCheckReason' => null,
+				'expectedUserAgentHtml' => null,
+			],
+			'Check was filtered by user agent' => [
+				'targetCallback' => static fn () => self::$secondTestUser,
+				'targetCheckReason' => 'Check 6',
+				'expectedUserAgentHtml' => '(checkuser-log-entry-useragent: ' . Html::element(
+					'span',
+					[ 'dir' => 'ltr' ],
+					'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0'
+				) . ')',
+			],
+			'User agent has been purged' => [
+				'targetCallback' => static fn () => '127.0.4.3',
+				'targetCheckReason' => null,
+				'expectedUserAgentHtml' => '(checkuser-log-entry-useragent-purged)',
+			],
+		];
+	}
+
 	/** @dataProvider provideLinkToSuggestedInvestigationsPresent */
 	public function testLinkToSuggestedInvestigationsPresent(
 		bool $enabled,
@@ -357,6 +410,7 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				'initiator' => self::$testCheckUser,
 				'logType' => 'ipedits',
 				'timestamp' => '20240504030204',
+				'userAgent' => '',
 			],
 			[
 				'target' => UserIdentityValue::newAnonymous( '1.2.3.4' ),
@@ -375,6 +429,7 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				'initiator' => self::$blockedCheckUser,
 				'logType' => 'investigate',
 				'timestamp' => '20240504030207',
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
 			],
 		];
 		foreach ( $logEntryData as $i => $data ) {
@@ -388,7 +443,8 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				$targetType,
 				$target->getName(),
 				"Check $i",
-				$target->getId()
+				$target->getId(),
+				userAgent: $data['userAgent'] ?? null
 			);
 		}
 		// Three checks in the same second, for ::testPagingShowsChecksThatShareATimestamp
