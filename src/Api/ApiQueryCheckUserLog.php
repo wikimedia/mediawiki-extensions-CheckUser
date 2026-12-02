@@ -47,7 +47,7 @@ class ApiQueryCheckUserLog extends ApiQueryBase {
 		$this->addOption( 'LIMIT', $limit + 1 );
 		$this->addTimestampWhereRange( 'cul_timestamp', $dir, $params['from'], $params['to'] );
 		$fields = [
-			'cul_id', 'cul_timestamp', 'cul_type', 'cul_target_text', 'actor_name',
+			'cul_id', 'cul_timestamp', 'cul_type', 'cul_target_text', 'cul_user_agent', 'actor_name',
 		];
 		$this->addJoinConds( [ 'actor' => [ 'JOIN', 'actor_id=cul_actor' ] ] );
 
@@ -122,6 +122,13 @@ class ApiQueryCheckUserLog extends ApiQueryBase {
 				'reason'    => $this->commentStore->getComment( 'cul_reason', $row )->text,
 				'target'    => $row->cul_target_text,
 			];
+
+			// An empty string means the User-Agent string was provided but has since been purged
+			if ( $row->cul_user_agent === '' ) {
+				$log['useragentpurged'] = true;
+			} elseif ( $row->cul_user_agent !== null ) {
+				$log['useragent'] = $row->cul_user_agent;
+			}
 
 			$checkUser = $this->userFactory->newFromName( $row->actor_name );
 			if (

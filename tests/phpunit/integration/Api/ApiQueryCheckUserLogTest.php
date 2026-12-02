@@ -260,6 +260,45 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 		];
 	}
 
+	/** @dataProvider provideUserAgentData */
+	public function testReturnsUserAgentData( ?string $userAgent, array $expectedUserAgentData ): void {
+		/** @var CheckUserLogService $checkUserLogService */
+		$checkUserLogService = $this->getServiceContainer()->get( 'CheckUserLogService' );
+		$checkUserLogService->addLogEntry(
+			$this->getTestSysop()->getUser(),
+			'ipusers',
+			'ip',
+			'127.0.0.1',
+			'testing',
+			userAgent: $userAgent
+		);
+		DeferredUpdates::doUpdates();
+
+		$result = $this->doCheckUserLogApiRequest()[0]['query']['checkuserlog']['entries'];
+		$this->assertCount( 1, $result, 'Should only be one CheckUserLog entry returned.' );
+		$this->assertArrayEquals(
+			$expectedUserAgentData,
+			array_intersect_key( $result[0], [ 'useragent' => true, 'useragentpurged' => true ] ),
+			false,
+			true,
+			'User agent data in the CheckUserLog entry was not correct.'
+		);
+	}
+
+	public static function provideUserAgentData(): array {
+		return [
+			'Check was not filtered by user agent' => [ 'userAgent' => null, 'expectedUserAgentData' => [] ],
+			'Check was filtered by user agent' => [
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+				'expectedUserAgentData' => [ 'useragent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0' ],
+			],
+			'User agent has been purged' => [
+				'userAgent' => '',
+				'expectedUserAgentData' => [ 'useragentpurged' => true ],
+			],
+		];
+	}
+
 	public function testTargetFilterForUser() {
 		$testUser = $this->getTestUser()->getUserIdentity();
 		$target = $testUser->getName();
