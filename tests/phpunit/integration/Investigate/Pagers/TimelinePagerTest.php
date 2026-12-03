@@ -17,6 +17,7 @@ use MediaWiki\Extension\CheckUser\Services\UserAgentClientHintsLookup;
 use MediaWiki\Extension\CheckUser\Services\UserAgentClientHintsManager;
 use MediaWiki\Extension\CheckUser\Tests\Integration\CheckUserTempUserTestTrait;
 use MediaWiki\Logger\LoggerFactory;
+use MediaWiki\Logging\LogEntryBase;
 use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Page\LinkBatch;
 use MediaWiki\Page\LinkBatchFactory;
@@ -320,7 +321,8 @@ class TimelinePagerTest extends MediaWikiIntegrationTestCase {
 						'last_oldid' => null, 'ip_hex' => IPUtils::toHex( '1.2.3.5' ), 'xff' => '0',
 						'agent' => 'bar user agent', 'id' => '2', 'user' => null, 'user_text' => '1.2.3.5',
 						'comment_text' => 'Testing', 'comment_data' => null, 'actor' => '5',
-						'log_type' => 'foo', 'log_action' => 'bar', 'log_params' => 'a:0:{}', 'log_deleted' => '0',
+						'log_type' => 'foo', 'log_action' => 'bar', 'log_params' => LogEntryBase::makeParamBlob( [] ),
+						'log_deleted' => '0',
 						'client_hints_reference_id' => '3', 'client_hints_reference_type' => '1',
 					],
 					(object)[
