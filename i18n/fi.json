@@ -82,7 +82,7 @@
 	"checkuser-range-outside-limit": "IP-alue $1 on sallittujen rajojen ulkopuolella.",
 	"checkuser-empty": "Ei lokitapahtumia.",
 	"checkuser-nomatch": "Ei hakutuloksia.",
-	"checkuser-nomatch-edits": "Ei hakutuloksia.\nViimeinen muokkaus on tehty $1 kello $2.",
+	"checkuser-nomatch-edits": "Ei hakutuloksia.\nViimeisin muokkaus tai lokitoiminto on tehty $1 kello $2.",
 	"checkuser-check": "Tarkasta",
 	"checkuser-toollink-check": "tarkasta",
 	"checkuser-check-this-user": "Tarkasta tämä käyttäjä",

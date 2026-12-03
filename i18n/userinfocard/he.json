@@ -29,6 +29,8 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|הצטרף|הצטרפה}}: $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|הצטרף|הצטרפה}}: בשנת 2005 או לפניה",
 	"checkuser-userinfocard-active-wikis-label": "אתרי ויקי שהחשבון פעיל בהם",
+	"checkuser-userinfocard-active-wikis-showmore": "הצגת {{PLURAL:$1|ויקי נוסף אחד|$1 ויקים נוספים}}",
+	"checkuser-userinfocard-active-wikis-showless": "{{PLURAL:$1|הסתרת הוויקי האחרון|הסתרת $1 הוויקים האחרונים}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "חסימות פעילות מכל אתרי הוויקי: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "חסימות פעילות מכל אתרי הוויקי: $1 ($2 בוויקי הזה)",
 	"checkuser-userinfocard-past-blocks": "חסימות קודמות: $1",
