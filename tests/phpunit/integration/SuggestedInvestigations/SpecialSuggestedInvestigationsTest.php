@@ -199,10 +199,6 @@ class SpecialSuggestedInvestigationsTest extends SpecialPageTestBase {
 			'(checkuser-suggestedinvestigations-summary',
 			DOMCompat::getInnerHTML( $descriptionNode )
 		);
-		$this->assertSelectorMatchesOneElementInNode(
-			$descriptionNode,
-			'.ext-checkuser-suggestedinvestigations-signals-popover-icon'
-		);
 
 		$actualJsConfigVars = $context->getOutput()->getJsConfigVars();
 		$this->assertArrayHasKey( 'wgCheckUserSuggestedInvestigationsSignals', $actualJsConfigVars );

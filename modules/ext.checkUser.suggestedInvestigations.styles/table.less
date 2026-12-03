@@ -68,6 +68,34 @@ html.client-js .mw-checkuser-suggestedinvestigations-user-defaulthide {
 	}
 }
 
+.ext-checkuser-suggestedinvestigations-table .cdx-table__table__sort-button {
+	align-items: center;
+}
+
+.ext-checkuser-suggestedinvestigations-signals-table-header-wrapper {
+	display: flex;
+	gap: @spacing-50;
+	align-items: last baseline;
+}
+
+.ext-checkuser-suggestedinvestigations-signals-popover-icon {
+	.cdx-mixin-css-icon( @cdx-icon-info );
+	cursor: pointer;
+}
+
+.ext-checkuser-suggestedinvestigations-signals-popover-icon-wrapper {
+	// Ensure that the wrapper has the same height as the icon, so that the
+	// focus styles appear uniformly around the icon
+	height: @size-icon-medium;
+	padding-bottom: 1px;
+
+	&:has( .ext-checkuser-suggestedinvestigations-signals-popover-icon:focus ) {
+		border-color: @border-color-progressive--focus;
+		box-shadow: @box-shadow-inset-small @box-shadow-color-progressive--focus;
+		outline: @outline-base--focus;
+	}
+}
+
 .cdx-message--user-dismissable.ext-checkuser-suggestedinvestigations-dismissable-warning {
 	transition: opacity 400ms;
 

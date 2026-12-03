@@ -1396,6 +1396,48 @@ class SuggestedInvestigationsCasesPager extends CodexTablePager {
 	}
 
 	/** @inheritDoc */
+	protected function getTableColumnHeader( string $field, string $name ): string {
+		if ( $field !== 'signals' ) {
+			return parent::getTableColumnHeader( $field, $name );
+		}
+
+		$popoverIconLabel = $this->msg(
+			'checkuser-suggestedinvestigations-risk-signals-popover-open-label'
+		)->text();
+		$popoverIcon = Html::element(
+			'button',
+			[
+				'class' => 'ext-checkuser-suggestedinvestigations-signals-popover-icon',
+				'title' => $popoverIconLabel,
+				'aria-label' => $popoverIconLabel,
+				'type' => 'button',
+			]
+		);
+		$headerWithPopoverHtml = Html::rawElement(
+			'span',
+			[ 'class' => 'ext-checkuser-suggestedinvestigations-signals-popover-icon-wrapper' ],
+			$popoverIcon
+		);
+		$headerWithPopoverHtml .= Html::element(
+			'span',
+			[ 'class' => 'ext-checkuser-suggestedinvestigations-signals-table-header' ],
+			$name
+		);
+
+		$headerWithPopover = Html::rawElement(
+			'th',
+			$this->getCellAttrs( $field, $name ),
+			Html::rawElement(
+				'span',
+				[ 'class' => 'ext-checkuser-suggestedinvestigations-signals-table-header-wrapper' ],
+				$headerWithPopoverHtml
+			)
+		);
+
+		return $headerWithPopover;
+	}
+
+	/** @inheritDoc */
 	public function getDefaultSort() {
 		return 'sic_updated_timestamp';
 	}

@@ -195,6 +195,16 @@ class SuggestedInvestigationsCasesPagerTest extends MediaWikiIntegrationTestCase
 		// 1 data row + 1 header row
 		$this->assertSame( 2, substr_count( $html, '<tr' ) );
 
+		// Validate that the header contains the info popover
+		$headerHtml = $this->assertSelectorMatchesOneElementInNode(
+			$htmlDoc,
+			'.ext-checkuser-suggestedinvestigations-signals-table-header-wrapper'
+		);
+		$this->assertSelectorMatchesOneElementInNode(
+			$headerHtml,
+			'.ext-checkuser-suggestedinvestigations-signals-popover-icon'
+		);
+
 		$this->assertStringContainsString( '(checkuser-suggestedinvestigations-user:', $html );
 		$this->assertStringContainsString( '(checkuser-suggestedinvestigations-signal-' . self::SIGNAL . ')', $html );
 		$this->assertStringContainsString( '(checkuser-suggestedinvestigations-status-open)', $html );

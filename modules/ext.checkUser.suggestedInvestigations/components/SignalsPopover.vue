@@ -2,7 +2,6 @@
 	<cdx-popover
 		v-model:open="open"
 		placement="bottom"
-		:render-in-place="true"
 		:use-close-button="true"
 		:anchor="anchor"
 		:title="$i18n( 'checkuser-suggestedinvestigations-risk-signals-popover-title' ).text()"

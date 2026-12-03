@@ -291,8 +291,7 @@ class SpecialSuggestedInvestigations extends SpecialPage {
 	}
 
 	/**
-	 * Adds the suggested investigations summary to the page, including the signals popover icon
-	 * used to inform the user what the risk signals mean.
+	 * Adds the suggested investigations summary to the page.
 	 *
 	 * @inheritDoc
 	 */
@@ -320,25 +319,6 @@ class SpecialSuggestedInvestigations extends SpecialPage {
 			'span',
 			[],
 			$descriptionHtml
-		);
-
-		$popoverIcon = Html::element(
-			'button',
-			[
-				'class' => 'ext-checkuser-suggestedinvestigations-signals-popover-icon',
-				'title' => $this->msg(
-					'checkuser-suggestedinvestigations-risk-signals-popover-open-label'
-				)->text(),
-				'aria-label' => $this->msg(
-					'checkuser-suggestedinvestigations-risk-signals-popover-open-label'
-				)->text(),
-				'type' => 'button',
-			]
-		);
-		$descriptionHtml .= Html::rawElement(
-			'div',
-			[ 'class' => 'ext-checkuser-suggestedinvestigations-signals-popover-icon-wrapper' ],
-			$popoverIcon
 		);
 
 		$this->getOutput()->addHTML( Html::rawElement(
