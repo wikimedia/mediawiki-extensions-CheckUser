@@ -122,5 +122,7 @@
 	"group-checkuser.css": "/* Tukaj postavljena koda CSS bo vplivala samo na preverjevalce uporabnikov */",
 	"group-checkuser.js": "/* Tukaj postavljena koda JS se bo naložila samo za preverjevalce uporabnikov */",
 	"checkuser-rest-access-denied": "Za izvedbo tega dejanja nimate dovoljenja",
-	"checkuser-rest-access-denied-blocked-user": "Za izvedbo tega dejanja nimate dovoljenja, ker je vaš račun blokiran"
+	"checkuser-rest-access-denied-blocked-user": "Za izvedbo tega dejanja nimate dovoljenja, ker je vaš račun blokiran",
+	"rangecalculator": "Kalkulator IP-razponov",
+	"rangecalculator-summary": "To orodje vam omogoča izračun skupnega razpona seznama IP-naslovov. Trenutno izračuna samo en skupni razpon in ne morete mešati naslovov IPv4 in IPv6."
 }
