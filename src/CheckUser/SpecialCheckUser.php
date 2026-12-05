@@ -357,7 +357,7 @@ class SpecialCheckUser extends SpecialPage {
 
 		$pager = new CheckUserLogPager(
 			$this->getContext(),
-			[ 'target' => $target, 'initiator' => '', 'reason' => '' ],
+			[ 'target' => $target, 'initiator' => '', 'reason' => '', 'useragent' => '' ],
 			$this->linkBatchFactory,
 			$this->commentStore,
 			$this->commentFormatter,

@@ -117,16 +117,16 @@ class CheckUserLogPagerTest extends MediaWikiUnitTestCase {
 		return [
 			'IP specified as the target' => [
 				// $objectUnderTest->opts value for the test.
-				[ 'target' => '1.2.3.4', 'initiator' => '', 'reason' => '' ],
+				[ 'target' => '1.2.3.4', 'initiator' => '', 'reason' => '', 'useragent' => '' ],
 				// The expected array for the 'options' array returned by ::getQueryInfo
 				[ 'USE INDEX' => [ 'cu_log' => 'cul_target_hex' ] ],
 			],
 			'IP range specified as the target' => [
-				[ 'target' => '1.2.3.4/22', 'initiator' => '', 'reason' => '' ],
+				[ 'target' => '1.2.3.4/22', 'initiator' => '', 'reason' => '', 'useragent' => '' ],
 				[ 'USE INDEX' => [ 'cu_log' => 'cul_target_hex' ] ],
 			],
 			'User specified as the target' => [
-				[ 'target' => 'Testinguser', 'initiator' => '', 'reason' => '' ],
+				[ 'target' => 'Testinguser', 'initiator' => '', 'reason' => '', 'useragent' => '' ],
 				[],
 			],
 		];

@@ -289,6 +289,58 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		];
 	}
 
+	/** @dataProvider provideLoadSpecialPageWithUserAgentFilter */
+	public function testLoadSpecialPageWithUserAgentFilter(
+		bool $enabled,
+		string $userAgent,
+		array $expectedChecks
+	): void {
+		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', $enabled );
+
+		$request = new FauxRequest();
+		$request->setVal( 'cuUserAgent', $userAgent );
+		[ $html ] = $this->executeSpecialPage( '', $request, null, $this->getTestCheckUser() );
+
+		if ( $enabled ) {
+			$this->assertStringContainsString( '(checkuser-log-search-useragent', $html );
+		} else {
+			$this->assertStringNotContainsString( '(checkuser-log-search-useragent', $html );
+		}
+
+		foreach ( range( 0, 6 ) as $i ) {
+			if ( in_array( $i, $expectedChecks ) ) {
+				$this->assertStringContainsString( "Check $i", $html );
+			} else {
+				$this->assertStringNotContainsString( "Check $i", $html );
+			}
+		}
+	}
+
+	public static function provideLoadSpecialPageWithUserAgentFilter(): array {
+		return [
+			'User agent that was used in a check' => [
+				'enabled' => true,
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+				'expectedChecks' => [ 6 ],
+			],
+			'User agent which was never used in a check' => [
+				'enabled' => true,
+				'userAgent' => 'Mozilla/5.0',
+				'expectedChecks' => [],
+			],
+			'Empty user agent is treated as no filter' => [
+				'enabled' => true,
+				'userAgent' => '',
+				'expectedChecks' => range( 0, 6 ),
+			],
+			'User agent is ignored when user agent search is disabled' => [
+				'enabled' => false,
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+				'expectedChecks' => range( 0, 6 ),
+			],
+		];
+	}
+
 	/** @dataProvider provideLinkToSuggestedInvestigationsPresent */
 	public function testLinkToSuggestedInvestigationsPresent(
 		bool $enabled,

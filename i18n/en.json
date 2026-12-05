@@ -113,6 +113,8 @@
 	"checkuser-log-search-initiator": "Initiator:",
 	"checkuser-log-search-reason": "Reason:",
 	"checkuser-log-search-reason-help": "Filter for log entries that have this reason.",
+	"checkuser-log-search-useragent": "User agent:",
+	"checkuser-log-search-useragent-help": "Filter for checks that were filtered by exactly this user agent. Older checks will have the user agent filter term purged.",
 	"checkuser-ipeditcount": "~$1 from all users",
 	"checkuser-ipeditcount-64": "~$1 from all users on this /64",
 	"checkuser-time-range": "$1 -- $2",

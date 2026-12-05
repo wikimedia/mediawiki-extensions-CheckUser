@@ -8,6 +8,7 @@ use MediaWiki\CommentFormatter\CommentFormatter;
 use MediaWiki\CommentStore\CommentStore;
 use MediaWiki\Exception\UserBlockedError;
 use MediaWiki\Extension\CheckUser\CheckUser\Pagers\CheckUserLogPager;
+use MediaWiki\Extension\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -84,6 +85,8 @@ class SpecialCheckUserLog extends SpecialPage {
 		$this->opts['initiator'] = trim( $request->getVal( 'cuInitiator', '' ) );
 
 		$this->opts['reason'] = trim( $request->getVal( 'cuReasonSearch', '' ) );
+
+		$this->opts['useragent'] = $this->getUserAgentFilter();
 
 		// From SpecialContributions.php
 		$skip = $request->getText( 'offset' ) || $request->getText( 'dir' ) === 'prev';
@@ -221,6 +224,20 @@ class SpecialCheckUserLog extends SpecialPage {
 				'default' => $this->opts['reason'],
 				'help-message' => 'checkuser-log-search-reason-help',
 			],
+		];
+
+		if ( $this->getConfig()->get( 'CheckUserUserAgentSearchEnabled' ) ) {
+			$fields['useragent'] = [
+				'type' => 'text',
+				'name' => 'cuUserAgent',
+				'size' => 40,
+				'label-message' => 'checkuser-log-search-useragent',
+				'default' => $this->opts['useragent'],
+				'help-message' => 'checkuser-log-search-useragent-help',
+			];
+		}
+
+		$fields += [
 			'start' => [
 				'type' => 'date',
 				'default' => '',
@@ -243,6 +260,23 @@ class SpecialCheckUserLog extends SpecialPage {
 			->setSubmitTextMsg( 'checkuser-search-submit' )
 			->prepareForm()
 			->displayForm( false );
+	}
+
+	/**
+	 * Returns the User-Agent string to filter the log entries by, or an empty string if
+	 * not filtering by a User-Agent string
+	 */
+	private function getUserAgentFilter(): string {
+		if ( !$this->getConfig()->get( 'CheckUserUserAgentSearchEnabled' ) ) {
+			return '';
+		}
+
+		// cul_user_agent holds the search term as truncated by Special:CheckUser, so truncate
+		// in the same way to allow long User-Agent strings to be matched
+		return $this->getContentLanguage()->truncateForDatabase(
+			trim( $this->getRequest()->getVal( 'cuUserAgent', '' ) ),
+			CheckUserInsert::TEXT_FIELD_LENGTH
+		);
 	}
 
 	/**

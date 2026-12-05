@@ -23,8 +23,8 @@ class CheckUserLogPager extends RangeChronologicalPager {
 
 	/**
 	 * @param IContextSource $context
-	 * @param array $opts A array of keys that can include 'target', 'initiator', 'start', 'end'
-	 * 		'year' and 'month'. Target should be a user, IP address or IP range. Initiator should be a user.
+	 * @param array $opts A array of keys that can include 'target', 'initiator', 'reason', 'useragent', 'start',
+	 * 		'end', 'year' and 'month'. Target should be a user, IP address or IP range. Initiator should be a user.
 	 * 		Start and end should be timestamps. Year and month are converted to end but ignored if end is
 	 * 		provided.
 	 * @param LinkBatchFactory $linkBatchFactory
@@ -79,12 +79,13 @@ class CheckUserLogPager extends RangeChronologicalPager {
 		) {
 			$dateAndTimeClasses[] = 'mw-checkuser-log-highlight-entry';
 		}
-		// If the CU log search has a specified target or initiator then
-		// provide a link to this log entry without the current filtering
+		// If the CU log search has a specified target, initiator or User-Agent string
+		// then provide a link to this log entry without the current filtering
 		// for these values.
 		if (
 			$this->opts['target'] ||
-			$this->opts['initiator']
+			$this->opts['initiator'] ||
+			$this->opts['useragent'] !== ''
 		) {
 			return $this->getLinkRenderer()->makeLink(
 				SpecialPage::getTitleFor( 'CheckUserLog' ),
@@ -329,6 +330,10 @@ class CheckUserLogPager extends RangeChronologicalPager {
 				$queryInfo['conds'],
 				$this->getPerformerSearchConds( $this->opts['initiator'] ) ?? []
 			);
+		}
+
+		if ( $this->opts['useragent'] !== '' ) {
+			$queryInfo['conds']['cul_user_agent'] = $this->opts['useragent'];
 		}
 
 		if ( $this->opts['reason'] !== '' ) {
