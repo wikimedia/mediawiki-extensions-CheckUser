@@ -8,11 +8,13 @@ use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiQuery;
 use MediaWiki\Api\ApiQueryBase;
 use MediaWiki\CommentStore\CommentStore;
+use MediaWiki\Extension\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\User\UserFactory;
 use Wikimedia\IPUtils;
 use Wikimedia\ParamValidator\ParamValidator;
 use Wikimedia\ParamValidator\TypeDef\IntegerDef;
+use Wikimedia\ParamValidator\TypeDef\StringDef;
 
 /**
  * CheckUser API Query Module
@@ -97,6 +99,11 @@ class ApiQueryCheckUserLog extends ApiQueryBase {
 			);
 		}
 
+		$userAgent = trim( $params['useragent'] ?? '' );
+		if ( $userAgent !== '' ) {
+			$this->addWhereFld( 'cul_user_agent', $userAgent );
+		}
+
 		if ( $continue !== null ) {
 			$cont = $this->parseContinueParamOrDie( $continue, [ 'timestamp', 'int' ] );
 			$op = $dir === 'older' ? '<=' : '>=';
@@ -159,10 +166,21 @@ class ApiQueryCheckUserLog extends ApiQueryBase {
 
 	/** @inheritDoc */
 	public function getAllowedParams() {
-		return [
+		$params = [
 			'user'   => null,
 			'target' => null,
 			'reason' => null,
+		];
+
+		if ( $this->getConfig()->get( 'CheckUserUserAgentSearchEnabled' ) ) {
+			$params['useragent'] = [
+				StringDef::PARAM_MAX_BYTES => CheckUserInsert::TEXT_FIELD_LENGTH,
+				ParamValidator::PARAM_TYPE => 'string',
+				ParamValidator::PARAM_DEFAULT => '',
+			];
+		}
+
+		return $params + [
 			'limit'  => [
 				ParamValidator::PARAM_DEFAULT => 10,
 				ParamValidator::PARAM_TYPE => 'limit',

@@ -299,6 +299,72 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 		];
 	}
 
+	/** @dataProvider provideUserAgentFilter */
+	public function testUserAgentFilter( bool $enabled, string $userAgent, array $expectedReasons ): void {
+		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', $enabled );
+
+		/** @var CheckUserLogService $checkUserLogService */
+		$checkUserLogService = $this->getServiceContainer()->get( 'CheckUserLogService' );
+		$logEntries = [
+			'No user agent' => null,
+			'Purged user agent' => '',
+			'Firefox' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+		];
+		foreach ( $logEntries as $reason => $loggedUserAgent ) {
+			$checkUserLogService->addLogEntry(
+				$this->getTestSysop()->getUser(),
+				'ipusers',
+				'ip',
+				'127.0.0.1',
+				$reason,
+				userAgent: $loggedUserAgent
+			);
+		}
+		DeferredUpdates::doUpdates();
+
+		$result = $this->doCheckUserLogApiRequest( [
+			'culuseragent' => $userAgent,
+		] );
+
+		$this->assertArrayEquals(
+			$expectedReasons,
+			array_column( $result[0]['query']['checkuserlog']['entries'], 'reason' ),
+			false,
+			false,
+			'Entries returned by the user agent filter were not correct'
+		);
+		if ( $enabled ) {
+			$this->assertArrayNotHasKey( 'warnings', $result[0], 'The useragent parameter should be recognised' );
+		} else {
+			$this->assertArrayHasKey( 'warnings', $result[0], 'The useragent parameter should be unrecognised' );
+		}
+	}
+
+	public static function provideUserAgentFilter(): array {
+		return [
+			'User agent which was used in a check' => [
+				'enabled' => true,
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+				'expectedReasons' => [ 'Firefox' ],
+			],
+			'User agent which was never used in a check' => [
+				'enabled' => true,
+				'userAgent' => 'Mozilla/5.0',
+				'expectedReasons' => [],
+			],
+			'Empty user agent does not filter' => [
+				'enabled' => true,
+				'userAgent' => '',
+				'expectedReasons' => [ 'No user agent', 'Firefox', 'Purged user agent' ],
+			],
+			'User agent is ignored when user agent search is disabled' => [
+				'enabled' => false,
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+				'expectedReasons' => [ 'No user agent', 'Firefox', 'Purged user agent' ],
+			],
+		];
+	}
+
 	public function testTargetFilterForUser() {
 		$testUser = $this->getTestUser()->getUserIdentity();
 		$target = $testUser->getName();
