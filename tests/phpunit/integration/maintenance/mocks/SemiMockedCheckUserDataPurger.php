@@ -22,8 +22,12 @@ class SemiMockedCheckUserDataPurger extends CheckUserDataPurger {
 		CheckUserQueryInterface::LOG_EVENT_TABLE => 160,
 	];
 
+	public const MOCKED_PURGED_USER_AGENT_COUNT = 180;
+
 	/** @var array<string,int> How many times a call has been made to ::purgeDataFromLocalTable for a given table */
 	private array $seenTables = [];
+
+	private int $userAgentPurgeCalls = 0;
 
 	public function purgeDataFromLocalTable(
 		IDatabase $dbw,
@@ -49,7 +53,22 @@ class SemiMockedCheckUserDataPurger extends CheckUserDataPurger {
 		return $returnValue;
 	}
 
+	public function purgeUserAgentsFromLogTable(
+		IDatabase $dbw,
+		string $cutoff,
+		string $fname,
+		int $totalRowsToPurge = 500
+	): int {
+		// Simulate that the second call finds no more rows to purge
+		$returnValue = $this->userAgentPurgeCalls === 0 ? self::MOCKED_PURGED_USER_AGENT_COUNT : 0;
+		$this->userAgentPurgeCalls++;
+		Assert::assertSame( $dbw->timestamp( '20230405060638' ), $cutoff, 'The cutoff value is not as expected' );
+		Assert::assertSame( 200, $totalRowsToPurge );
+		return $returnValue;
+	}
+
 	public function checkThatExpectedCallsHaveBeenMade(): void {
+		Assert::assertSame( 2, $this->userAgentPurgeCalls );
 		// Check that a call has been made twice for each table
 		foreach ( self::RESULT_TABLES as $table ) {
 			Assert::assertSame( 2, $this->seenTables[$table] );

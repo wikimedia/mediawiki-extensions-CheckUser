@@ -52,6 +52,10 @@ class PurgeOldData extends Maintenance {
 				$this->output( "Purged $count rows and $mappingRowsCount client hint mapping rows.\n" );
 			}
 
+			$this->output( "Purging User-Agent strings from cu_log..." );
+			$userAgentsPurged = $this->pruneUserAgentsFromLogTable( $cutoff );
+			$this->output( "Purged $userAgentsPurged User-Agent strings.\n" );
+
 			if ( $this->getConfig()->get( 'CheckUserWriteToCentralIndex' ) ) {
 				// Purge expired rows from the central index tables where the rows are associated with this wiki
 				/** @var CheckUserCentralIndexManager $checkUserCentralIndexManager */
@@ -122,6 +126,30 @@ class PurgeOldData extends Maintenance {
 		$mappingRowsDeleted = $userAgentClientHintsManager->deleteMappingRows( $clientHintReferenceIds );
 
 		return [ $deletedCount, $mappingRowsDeleted ];
+	}
+
+	/**
+	 * Purges, in batches, the User-Agent strings used in checks from cu_log rows older than $cutoff
+	 *
+	 * @return int The number of rows that had their User-Agent string purged
+	 */
+	private function pruneUserAgentsFromLogTable( string $cutoff ): int {
+		/** @var CheckUserDataPurger $checkUserDataPurger */
+		$checkUserDataPurger = $this->getServiceContainer()->get( 'CheckUserDataPurger' );
+
+		$purgedCount = 0;
+		do {
+			$rowsPurgedInThisBatch = $checkUserDataPurger->purgeUserAgentsFromLogTable(
+				$this->getPrimaryDB(),
+				$cutoff,
+				__METHOD__,
+				$this->mBatchSize
+			);
+			$purgedCount += $rowsPurgedInThisBatch;
+			$this->waitForReplication();
+		} while ( $rowsPurgedInThisBatch !== 0 );
+
+		return $purgedCount;
 	}
 
 	private function pruneUserAgentTable(): void {

@@ -17,7 +17,7 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * Prune CheckUser data from the CheckUser result tables (cu_changes, cu_log_event and cu_private_event), as well
- * as the associated Client Hints data.
+ * as the associated Client Hints data and the User-Agent strings used in checks stored in cu_log.
  *
  * This is done via a job to avoid expensive deletes on post-send.
  */
@@ -70,6 +70,8 @@ class PruneCheckUserDataJob extends Job implements CheckUserQueryInterface {
 
 		// Delete the Client Hints mapping rows associated with the rows purged in the above for loop.
 		$this->userAgentClientHintsManager->deleteMappingRows( $deletedReferenceIds );
+
+		$this->checkUserDataPurger->purgeUserAgentsFromLogTable( $dbw, $cutoff, __METHOD__ );
 
 		if ( $this->config->get( 'CheckUserWriteToCentralIndex' ) ) {
 			// Purge expired rows from the central index tables where the rows are associated with this wiki

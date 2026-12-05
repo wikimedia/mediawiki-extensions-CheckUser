@@ -5,19 +5,23 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\CheckUser\Tests\Integration\Jobs;
 
 use MediaWiki\Config\HashConfig;
+use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\CheckUser\Jobs\PruneCheckUserDataJob;
 use MediaWiki\Extension\CheckUser\Services\CheckUserCentralIndexManager;
 use MediaWiki\Extension\CheckUser\Services\CheckUserDataPurger;
 use MediaWiki\Extension\CheckUser\Services\UserAgentClientHintsManager;
 use MediaWiki\Extension\CheckUser\Tests\Integration\HookHandler\RecentChangeSaveHandlerTest;
+use MediaWiki\JobQueue\JobSpecification;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\LockManager\ILockManager;
 use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Rdbms\IDatabase;
+use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * @covers \MediaWiki\Extension\CheckUser\Jobs\PruneCheckUserDataJob
  * @group CheckUser
+ * @group Database
  * @see RecentChangeSaveHandlerTest::testPruneIPDataData for other tests that cover this job
  */
 class PruneCheckUserDataJobTest extends MediaWikiIntegrationTestCase {
@@ -74,5 +78,36 @@ class PruneCheckUserDataJobTest extends MediaWikiIntegrationTestCase {
 			$mockLockManager,
 		);
 		$job->run();
+	}
+
+	public function testRunPurgesExpiredUserAgentsFromLogTable(): void {
+		$this->overrideConfigValues( [
+			'CUDMaxAge' => 30,
+			'CheckUserWriteToCentralIndex' => false,
+		] );
+		$checkUserLogService = $this->getServiceContainer()->get( 'CheckUserLogService' );
+		$performer = $this->getTestUser( 'checkuser' )->getUser();
+		$checks = [
+			[ '20230405060000', 'Expired UA' ],
+			[ '20230405060700', 'Recent UA' ],
+		];
+		foreach ( $checks as [ $timestamp, $userAgent ] ) {
+			ConvertibleTimestamp::setFakeTime( $timestamp );
+			$checkUserLogService->addLogEntry( $performer, 'ipusers', 'ip', '127.0.0.1', '', userAgent: $userAgent );
+		}
+		DeferredUpdates::doUpdates();
+
+		ConvertibleTimestamp::setFakeTime( '20230405060708' );
+		$this->getServiceContainer()->getJobQueueGroup()->push( new JobSpecification(
+			'checkuserPruneCheckUserDataJob',
+			[ 'domainID' => $this->getDb()->getDomainID() ]
+		) );
+		$this->runJobs( [ 'minJobs' => 1 ], [ 'type' => 'checkuserPruneCheckUserDataJob' ] );
+
+		$this->newSelectQueryBuilder()
+			->select( [ 'cul_id', 'cul_user_agent' ] )
+			->from( 'cu_log' )
+			->caller( __METHOD__ )
+			->assertResultSet( [ [ 1, '' ], [ 2, 'Recent UA' ] ] );
 	}
 }

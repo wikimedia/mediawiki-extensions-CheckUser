@@ -89,4 +89,47 @@ class CheckUserDataPurger implements CheckUserQueryInterface {
 		// for stats purposes in purgeOldData.php.
 		return count( $ids );
 	}
+
+	/**
+	 * Purge the User-Agent string used in checks from cu_log rows older than the given cutoff.
+	 *
+	 * The log entries themselves are kept for auditing purposes, so cul_user_agent is set to
+	 * an empty string to indicate that the User-Agent string has been purged.
+	 *
+	 * @param IDatabase $dbw A primary database connection for the database we are purging data from
+	 * @param string $cutoff The timestamp used as a "cutoff", where rows which have a timestamp before the given
+	 *   cutoff have their User-Agent string purged
+	 * @param string $fname The name of the calling method / function, used for the SQL comments
+	 * @param int $totalRowsToPurge The maximum number of rows to purge the User-Agent string from, default 500
+	 * @return int The number of rows that had their User-Agent string purged
+	 */
+	public function purgeUserAgentsFromLogTable(
+		IDatabase $dbw,
+		string $cutoff,
+		string $fname,
+		int $totalRowsToPurge = 500
+	): int {
+		$ids = $dbw->newSelectQueryBuilder()
+			->select( 'cul_id' )
+			->from( 'cu_log' )
+			->where( [
+				// Skip rows with an empty or NULL User-Agent string, as they don't need purging
+				$dbw->expr( 'cul_user_agent', '>', '' ),
+				$dbw->expr( 'cul_timestamp', '<', $cutoff ),
+			] )
+			->limit( $totalRowsToPurge )
+			->caller( $fname )
+			->fetchFieldValues();
+
+		if ( $ids ) {
+			$dbw->newUpdateQueryBuilder()
+				->update( 'cu_log' )
+				->set( [ 'cul_user_agent' => '' ] )
+				->where( [ 'cul_id' => $ids ] )
+				->caller( $fname )
+				->execute();
+		}
+
+		return count( $ids );
+	}
 }

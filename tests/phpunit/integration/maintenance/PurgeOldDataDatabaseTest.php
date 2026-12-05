@@ -69,6 +69,8 @@ class PurgeOldDataDatabaseTest extends MaintenanceBaseTestCase {
 				SemiMockedCheckUserDataPurger::MOCKED_PURGED_ROW_COUNTS_PER_TABLE[$table] .
 				" rows and 2 client hint mapping rows.\n";
 		}
+		$expectedOutputRegex .= "Purging User-Agent strings from cu_log...Purged " .
+			SemiMockedCheckUserDataPurger::MOCKED_PURGED_USER_AGENT_COUNT . " User-Agent strings.\n";
 		if ( $shouldPurgeCentralIndexRows ) {
 			$expectedOutputRegex .= "Purged 12 central index rows.\n";
 		}
