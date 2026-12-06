@@ -657,6 +657,10 @@ class SuggestedInvestigationsCasesPager extends CodexTablePager {
 		] );
 		$actionsHtml .= Html::closeElement( 'a' );
 
+		if ( $this->getAuthority()->isAllowedAll( 'checkuser', 'block' ) ) {
+			$actionsHtml .= $this->getInvestigateBlockActionHtml( $users );
+		}
+
 		$multiLockUrl = $this->getMultiLockUrl();
 		if ( $multiLockUrl !== null ) {
 			$actionsHtml .= $this->getMultiLockActionHtml( $multiLockUrl, $users );
@@ -680,6 +684,45 @@ class SuggestedInvestigationsCasesPager extends CodexTablePager {
 
 		$actionsHtml .= Html::closeElement( 'div' );
 		return $actionsHtml;
+	}
+
+	/**
+	 * @param UserIdentity[] $users Visible users in the case
+	 * @return string Empty string if there are no users to block
+	 */
+	private function getInvestigateBlockActionHtml( array $users ): string {
+		if ( !$users ) {
+			return '';
+		}
+
+		$maxBlocks = $this->getConfig()->get( 'CheckUserMaxBlocks' );
+		$disabled = count( $users ) > $maxBlocks;
+		$label = $disabled ?
+			$this->msg( 'checkuser-suggestedinvestigations-action-block-disabled' )->numParams( $maxBlocks )->text() :
+			$this->msg( 'checkuser-suggestedinvestigations-action-block' )->text();
+
+		$codex = new Codex( new MediaWikiLocalization( $this->getContext() ) );
+		$button = $codex->button()
+			->setType( 'submit' )
+			->setDisabled( $disabled )
+			->setIconOnly( true )
+			->setIconClass( 'mw-checkuser-suggestedinvestigations-icon--block' )
+			->setWeight( 'quiet' )
+			->setAttributes( [
+				'title' => $label,
+				'aria-label' => $label,
+				'class' => 'mw-checkuser-suggestedinvestigations-block-action',
+			] )
+			->build()->getHtml();
+
+		return Html::rawElement( 'form', [
+			'method' => 'post',
+			'action' => SpecialPage::getTitleFor( 'InvestigateBlock' )->getLocalURL(),
+			'target' => '_blank',
+		], Html::hidden(
+			'wpTargets',
+			implode( "\n", array_map( static fn ( UserIdentity $user ) => $user->getName(), $users ) )
+		) . $button );
 	}
 
 	/**

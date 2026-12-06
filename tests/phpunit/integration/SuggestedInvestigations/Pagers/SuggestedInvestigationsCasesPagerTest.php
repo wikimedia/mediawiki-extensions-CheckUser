@@ -40,6 +40,7 @@ use MediaWiki\Extension\CheckUser\Tests\Integration\SuggestedInvestigations\Sugg
 use MediaWiki\MainConfigNames;
 use MediaWiki\Pager\IndexPager;
 use MediaWiki\Parser\ParserOutput;
+use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Tests\Unit\HtmlAssertionHelperTrait;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 use MediaWiki\Title\Title;
@@ -838,6 +839,95 @@ class SuggestedInvestigationsCasesPagerTest extends MediaWikiIntegrationTestCase
 			),
 			$button->getAttribute( 'href' ),
 			'The MultiLock action should link to the URL from CheckUserMultiLockUrlLookup'
+		);
+	}
+
+	public function testInvestigateBlockActionNotShownWithoutBlockRight(): void {
+		$this->addCaseWithTwoUsers();
+
+		// Has the checkuser right but not the block right
+		$context = $this->makeQqxContext();
+		$context->setAuthority( $this->mockRegisteredAuthorityWithPermissions( [ 'checkuser' ] ) );
+
+		$html = $this->getPager( $context )->getBody();
+
+		$this->assertNull(
+			DOMCompat::querySelector(
+				DOMUtils::parseHTML( $html ),
+				'.mw-checkuser-suggestedinvestigations-block-action'
+			),
+			'The block action should not be shown without both the checkuser and block rights'
+		);
+	}
+
+	public function testInvestigateBlockActionShownForCaseUsers(): void {
+		$this->overrideConfigValue( MainConfigNames::LanguageCode, 'qqx' );
+		$this->addCaseWithTwoUsers();
+
+		$context = $this->makeQqxContext();
+		$context->setAuthority( $this->mockRegisteredUltimateAuthority() );
+
+		$button = $this->assertSelectorMatchesOneElementInNode(
+			DOMUtils::parseHTML( $this->getPager( $context )->getBody() ),
+			'.mw-checkuser-suggestedinvestigations-block-action'
+		);
+		$this->assertSame(
+			'(checkuser-suggestedinvestigations-action-block)',
+			$button->getAttribute( 'title' ),
+			'The block action has an unexpected title'
+		);
+		$this->assertFalse( $button->hasAttribute( 'disabled' ), 'The block action should be enabled' );
+
+		$form = $button->parentNode;
+		$this->assertSame( 'post', $form->getAttribute( 'method' ) );
+		$this->assertSame(
+			SpecialPage::getTitleFor( 'InvestigateBlock' )->getLocalURL(),
+			$form->getAttribute( 'action' ),
+			'The form should submit to Special:InvestigateBlock'
+		);
+		$this->assertSame(
+			self::$testUser2->getName() . "\n" . self::$testUser1->getName(),
+			DOMCompat::querySelector( $form, 'input[name="wpTargets"]' )->getAttribute( 'value' ),
+			'The wpTargets field should list the case users, one per line'
+		);
+	}
+
+	public function testInvestigateBlockActionDisabledWhenTooManyUsers(): void {
+		$this->overrideConfigValue( MainConfigNames::LanguageCode, 'qqx' );
+		$this->overrideConfigValue( 'CheckUserMaxBlocks', 1 );
+		$this->addCaseWithTwoUsers();
+
+		$context = $this->makeQqxContext();
+		$context->setAuthority( $this->mockRegisteredUltimateAuthority() );
+
+		$button = $this->assertSelectorMatchesOneElementInNode(
+			DOMUtils::parseHTML( $this->getPager( $context )->getBody() ),
+			'.mw-checkuser-suggestedinvestigations-block-action'
+		);
+		$this->assertTrue( $button->hasAttribute( 'disabled' ), 'The block action should be disabled' );
+		$this->assertSame(
+			'(checkuser-suggestedinvestigations-action-block-disabled: 1)',
+			$button->getAttribute( 'title' )
+		);
+	}
+
+	public function testInvestigateBlockActionNotShownWhenAllUsersHidden(): void {
+		$this->addCaseWithTwoUsers();
+		$this->placeHideUserBlock( self::$testUser1 );
+		$this->placeHideUserBlock( self::$testUser2 );
+
+		// Has the checkuser and block rights, but cannot see hidden users
+		$context = $this->makeQqxContext();
+		$context->setAuthority( $this->mockRegisteredAuthorityWithoutPermissions( [ 'hideuser' ] ) );
+
+		$html = $this->getPager( $context )->getBody();
+
+		$this->assertNull(
+			DOMCompat::querySelector(
+				DOMUtils::parseHTML( $html ),
+				'.mw-checkuser-suggestedinvestigations-block-action'
+			),
+			'The block action should not be shown when there are no visible users to block'
 		);
 	}
 
