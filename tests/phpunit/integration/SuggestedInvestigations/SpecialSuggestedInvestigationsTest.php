@@ -23,8 +23,11 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\CheckUser\Tests\Integration\SuggestedInvestigations;
 
+use MediaWiki\Block\DatabaseBlock;
+use MediaWiki\Block\UserBlockTarget;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Exception\PermissionsError;
+use MediaWiki\Exception\UserBlockedError;
 use MediaWiki\Extension\CheckUser\HookHandler\Preferences;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Instrumentation\SuggestedInvestigationsInstrumentationClient;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Services\SuggestedInvestigationsCaseManagerService;
@@ -72,6 +75,44 @@ class SpecialSuggestedInvestigationsTest extends SpecialPageTestBase {
 	public function testLoadSpecialSubPageWhenMissingRequiredRight() {
 		$this->expectException( PermissionsError::class );
 		$this->executeSpecialPage( 'foo' );
+	}
+
+	/** @dataProvider provideLoadSpecialPageWhileBlocked */
+	public function testLoadSpecialPageWhileBlocked( bool $sitewide, string $subPage ): void {
+		$checkuser = $this->getTestUser( [ 'checkuser' ] )->getUser();
+		$block = new DatabaseBlock( [
+			'target' => new UserBlockTarget( $checkuser ),
+			'by' => $this->getTestSysop()->getUser(),
+			'reason' => 'Testing access to suggested investigations while blocked',
+			'expiry' => 'infinity',
+			'sitewide' => $sitewide,
+		] );
+		$context = RequestContext::getMain();
+		$context->setAuthority( $this->mockUserAuthorityWithBlock(
+			$checkuser,
+			$block,
+			[ 'checkuser-suggested-investigations' ]
+		) );
+		$context->setLanguage( 'qqx' );
+
+		if ( $sitewide ) {
+			$this->setTemporaryHook( 'CheckUserSuggestedInvestigationsGetSignals', function () {
+				$this->fail( 'Blocked users must not load suggested investigation signals' );
+			} );
+			$this->expectException( UserBlockedError::class );
+		}
+
+		[ $html ] = $this->executeSpecialPage( $subPage, null, null, null, false, $context );
+		$this->assertStringContainsString( 'ext-suggestedinvestigations-filter-app', $html );
+	}
+
+	public static function provideLoadSpecialPageWhileBlocked(): array {
+		return [
+			'Sitewide block, main view' => [ true, '' ],
+			'Sitewide block, detail view' => [ true, 'detail/7bcdef12' ],
+			'Partial block, main view' => [ false, '' ],
+			'Partial block, detail view' => [ false, 'detail/7bcdef12' ],
+		];
 	}
 
 	/** @dataProvider provideLoadSpecialPageWithRequiredRight */

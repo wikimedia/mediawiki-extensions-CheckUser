@@ -23,6 +23,7 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\CheckUser\SuggestedInvestigations;
 
+use MediaWiki\Exception\UserBlockedError;
 use MediaWiki\Extension\CheckUser\Hook\HookRunner;
 use MediaWiki\Extension\CheckUser\HookHandler\Preferences;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Instrumentation\ISuggestedInvestigationsInstrumentationClient;
@@ -76,6 +77,11 @@ class SpecialSuggestedInvestigations extends SpecialPage {
 		if ( !$this->userCanExecute( $this->getOutput()->getUser() ) ) {
 			parent::execute( $subPage );
 			return;
+		}
+
+		$block = $this->getAuthority()->getBlock();
+		if ( $block && $block->isSitewide() ) {
+			throw new UserBlockedError( $block );
 		}
 
 		$subPageIsValid = $this->parseSubPage( $subPage );
