@@ -33,6 +33,8 @@
 	"checkuser-global-contributions-target-placeholder": "Корисничко име, IP адреса или опсег",
 	"checkuser-global-contributions-search-form-wrapper": "Претрага глобалних доприноса",
 	"checkuser-global-contributions-results-title": "Глобални доприноси за $1",
+	"checkuser-global-contributions-no-results-no-global-preference": "<strong>Нема резултата за наведени упит.</strong> Морате прихватити услове у [$1 Вашим глобалним подешавањима] за комплетне резултате.",
+	"checkuser-global-contributions-no-global-preference": "Морате прихватити услове у [$1 Вашим глобалним подешавањима] за комплетне резултате.",
 	"checkuser-global-contributions-api-lookup-error": "Дошло је до грешке при учитавању података са неких викија. Резултати нису комплетни. <strong>Можете покушати поново.</strong>",
 	"checkuser-global-contributions-no-results-no-visible-contribs": "<strong>Нема резултата за тражени термин.</strong> Корисник „$1” нема видљивих доприноса.",
 	"checkuser-global-contributions-no-results-when-filters-applied": "<strong>Нема резултата за дати упит.</strong> Можете пронаћи доприносе ако промените параметре претраге.",

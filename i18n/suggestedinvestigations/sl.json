@@ -9,7 +9,9 @@
 			"Upwinxp"
 		]
 	},
+	"action-checkuser-suggested-investigations": "Obdelava preiskav, ki jih predlaga Checkuser",
 	"checkuser-suggestedinvestigations-abuse-review-hits-link-text": "$1 AbuseReview {{PLURAL:$1|zadetek|zadetka|zadetki|zadetkov}}",
 	"checkuser-suggestedinvestigations-date-created": "Ustvarjeno: $1",
+	"checkuser-suggestedinvestigations-filter-dialog-edits-only-filter": "Urejanja",
 	"checkuser-suggestedinvestigations-change-status-dialog-text": "Izberite novo stanje za to preiskavo"
 }

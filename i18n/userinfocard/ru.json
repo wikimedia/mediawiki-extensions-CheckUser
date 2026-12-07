@@ -68,6 +68,8 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|Присоединился|Присоединилась}}: $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Присоединился|Присоединилась|Регистрация}} в 2005 году или ранее",
 	"checkuser-userinfocard-active-wikis-label": "Активные вики",
+	"checkuser-userinfocard-active-wikis-showmore": "Показать +$1 {{PLURAL:$1|вики-проект|вики-проекта|вики-проектов}}",
+	"checkuser-userinfocard-active-wikis-showless": "Скрыть +$1 {{PLURAL:$1|вики-проект|вики-проекта|вики-проектов}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Активные блокировки со всех вики: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Активных блокировок во всех вики-проектах: $1 ($2 в этом проекте)",
 	"checkuser-userinfocard-past-blocks": "Прошлые блокировки: $1",

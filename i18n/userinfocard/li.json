@@ -1,0 +1,27 @@
+{
+	"@metadata": {
+		"authors": [
+			"Ooswesthoesbes"
+		]
+	},
+	"checkuser-userinfocard-toggle-button-aria-label": "Äöpen {{GENDER:$1|gebroekersinfokaart}}",
+	"checkuser-userinfocard-navigation-label": "{{GENDER:$1|Gebroekersinfo}}",
+	"tooltip-ca-checkuser-userinfocard": "Tuin infermasie euver deze {{GENDER:$1|gebroeker}}",
+	"checkuser-userinfocard-close-button-aria-label": "Sjloet",
+	"checkuser-userinfocard-copy-username-button-aria-label": "Kopieer gebroekersnaam",
+	"checkuser-userinfocard-copy-username-copied": "Kopieerd",
+	"checkuser-userinfocard-active-wikis-label": "Aktieve wiki's",
+	"checkuser-userinfocard-active-wikis-showmore": "Tuin +$1 {{PLURAL:$1|wiki|wiki's}}",
+	"checkuser-userinfocard-active-wikis-showless": "Versjtaek de lèste $1 {{PLURAL:$1|wiki|wiki's}}",
+	"checkuser-userinfocard-global-edits": "Wikiwiej bewirkinge: $1",
+	"checkuser-userinfocard-local-edits": "Lokaal bewirkinge: $1 (trökgedrejd: $2)",
+	"checkuser-userinfocard-local-edits-reverts-unknown": "Lokaal bewirkinge: $1",
+	"checkuser-userinfocard-new-articles": "Nuuj artikele: $1",
+	"checkuser-userinfocard-thanks": "Dank gekrege: $1 (gegaeve: $2)",
+	"checkuser-userinfocard-checks": "Kóntrolle: $1 (lèste kieër: $2)",
+	"checkuser-userinfocard-checks-empty": "Kóntrolle: $1",
+	"checkuser-userinfocard-suggested-investigations": "Veurgesjtèlde óngerzeukszakes: $1",
+	"checkuser-userinfocard-menu-view-xtools": "Betrach XTools",
+	"checkuser-userinfocard-last-edit-timestamp-label": "Lèste bewirking: $1",
+	"checkuser-userinfocard-temporary-account-viewer-opted-in": "Inkiek IP-adresse tiedelike gebroekers aangezatj"
+}

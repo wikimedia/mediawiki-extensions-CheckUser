@@ -72,7 +72,7 @@
 	"checkuser-range-outside-limit": "Опсег $1 је ван дозвољених ограничења.",
 	"checkuser-empty": "Дневник је празан.",
 	"checkuser-nomatch": "Нема погодака.",
-	"checkuser-nomatch-edits": "Нема погодака.\nПоследња измена је била $1 у $2.",
+	"checkuser-nomatch-edits": "Нема погодака.\nПоследња измена или радња је била $1 у $2.",
 	"checkuser-check": "Провери",
 	"checkuser-toollink-check": "провери",
 	"checkuser-check-this-user": "Провери корисника",

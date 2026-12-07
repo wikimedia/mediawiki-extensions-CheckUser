@@ -62,6 +62,7 @@
 	"checkuser-investigate-preliminary-table-cell-wiki-nowiki": "Viki ni najden",
 	"checkuser-investigate-filters-legend": "Filtri",
 	"checkuser-investigate-filters-exclude-targets-label": "Skrij naslednje uporabnike ali IP-je",
+	"checkuser-investigate-filters-exclude-temp-accounts-label": "Izfiltriraj začasne račune",
 	"checkuser-investigate-timeline-notice-no-results": "Ni zadetkov: V zadnjih $1 dneh ni bila zabeležena nobena aktivnost teh uporabnikov ali IP-jev.",
 	"checkuser-investigate-timeline-notice-no-results-filters": "Ni zadetkov, ki bi ustrezali tem merilom filtriranja. Poskusite odstraniti nekaj filtrov, da razširite iskanje.",
 	"checkuser-investigate-compare-copy-button-label": "Pokaži vikibesedilo",

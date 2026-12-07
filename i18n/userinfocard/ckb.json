@@ -1,0 +1,33 @@
+{
+	"@metadata": {
+		"authors": [
+			"Épine"
+		]
+	},
+	"checkuser-userinfocard-joined": "بەشداربوون: $1 ($2)",
+	"checkuser-userinfocard-joined-unknowndate": "بەشداربوون: لە یان پێش ٢٠٠٥",
+	"checkuser-userinfocard-active-wikis-label": "ویکییە چالاکەکان",
+	"checkuser-userinfocard-active-wikis-showmore": "بینینی $1 {{PLURAL:$1|ویکی|ویکییەکان}}",
+	"checkuser-userinfocard-active-wikis-showless": "شاردنەوەی کۆتا $1 {{PLURAL:$1|ویکی|ویکییەکان}}",
+	"checkuser-userinfocard-active-blocks-from-all-wikis": "بەربەستنە چالاکەکان لە هەموو ویکییەکان: $1",
+	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "بەربەستنە چالاکەکان لە هەموو ویکییەکان: $1 ($2 لەم ویکییە)",
+	"checkuser-userinfocard-past-blocks": "بەربەستنەکانی پێشوو: $1",
+	"checkuser-userinfocard-global-edits": "دەستکارییە سەرانسەرییەکان: $1",
+	"checkuser-userinfocard-local-edits": "دەستکارییە ناوخۆییەکان: $1 (گەڕێندراوە: $2)",
+	"checkuser-userinfocard-local-edits-reverts-unknown": "دەستکارییە ناوخۆییەکان: $1",
+	"checkuser-userinfocard-new-articles": "وتارە نوێکان: $1",
+	"checkuser-userinfocard-thanks": "سوپاسە وەرگیراوەکان: $1 (دراوەکان: $2)",
+	"checkuser-userinfocard-menu-view-contributions": "بینینی بەشدارییەکانی بەکارهێنەر",
+	"checkuser-userinfocard-menu-view-global-account": "بینینی زانیارییە سەرانسەرییەکان",
+	"checkuser-userinfocard-menu-add-to-watchlist": "زیادکردنی پەڕەی بەکارهێنەر بۆ پێڕستی پەڕە چاودێرکراوەکان",
+	"checkuser-userinfocard-menu-remove-from-watchlist": "لابردنی پەڕەی بەکارهێنەر لە پێڕستی پەڕە چاودێرکراوەکان",
+	"checkuser-userinfocard-menu-check-ip": "بینینی ناونیشانی ئایپیی بەکارهێنەر",
+	"checkuser-userinfocard-menu-block-user": "بەربەستکردنی بەکارهێنەر",
+	"checkuser-userinfocard-menu-view-xtools": "بینینی XTools",
+	"checkuser-userinfocard-loading-label": "بارکردنی زانیاریی بەکارهێنەر",
+	"checkuser-userinfocard-error-title": "هەڵەیەک ڕوویدا",
+	"checkuser-userinfocard-error-generic": "کێشەیەک ڕوویدا. تکایە دواتر هەوڵبدەرەوە.",
+	"checkuser-userinfocard-last-edit-timestamp-label": "دوایین دەستکاری: $1",
+	"checkuser-userinfocard-groups": "<strong>گرووپەکان</strong>: $1",
+	"checkuser-userinfocard-global-groups": "<strong>گرووپە سەرانسەرییەکان</strong>: $1"
+}

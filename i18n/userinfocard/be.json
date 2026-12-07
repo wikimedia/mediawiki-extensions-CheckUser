@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"Artsiom91"
+		]
+	},
+	"checkuser-userinfocard-enable-preference-description": "Уключыць [[mw:Trust_and_Safety_Product/Anti-abuse_signals/User_Info|картку з інфармацыяй пра карыстальніка]]",
+	"checkuser-userinfocard-enable-preference-help": "Паказаць кнопку каля імя ўдзельніка для дэманстрацыі ўсплывальнага акна з інфармацыяй пра акаўнт."
+}

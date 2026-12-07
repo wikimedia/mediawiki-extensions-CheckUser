@@ -68,7 +68,7 @@
 	"checkuser-range-outside-limit": "A $1 tartomány kívül esik a megengedett határokon.",
 	"checkuser-empty": "A napló nem tartalmaz elemeket.",
 	"checkuser-nomatch": "Nincs egyezés.",
-	"checkuser-nomatch-edits": "Nincs találat.\nAz utolsó szerkesztés $1, $2-kor történt.",
+	"checkuser-nomatch-edits": "Nincs találat.\nAz utolsó szerkesztés vagy naplózott művelet $1, $2-kor történt.",
 	"checkuser-check": "Ellenőrzés",
 	"checkuser-toollink-check": "felhasználó IP-jének ellenőrzése",
 	"checkuser-check-this-user": "Felhasználó ellenőrzése",

@@ -8,5 +8,15 @@
 			"Njardarlogar"
 		]
 	},
+	"checkuser-userinfocard-joined": "Konto {{GENDER:$3|registrert}}: $1 ($2)",
+	"checkuser-userinfocard-active-wikis-label": "Aktive wikiar",
+	"checkuser-userinfocard-active-wikis-showmore": "Vis +$1 {{PLURAL:$1|wiki|wikiar}}",
+	"checkuser-userinfocard-past-blocks": "Tidlegare blokkeringar: $1",
+	"checkuser-userinfocard-global-edits": "Endringar globalt: $1",
+	"checkuser-userinfocard-local-edits": "Endringar lokalt: $1 (attenderulla: $2)",
+	"checkuser-userinfocard-local-edits-reverts-unknown": "Endringar lokalt: $1",
+	"checkuser-userinfocard-thanks": "Takk mottekne: $1 ($2 gjevne)",
+	"checkuser-userinfocard-activity-chart-label": "Endringsaktivitet siste 60 dagane ({{PLURAL:$1|$1 endring|$1 endringar|0=ingen endringar}})",
+	"checkuser-userinfocard-last-edit-timestamp-label": "Siste endringa: $1",
 	"checkuser-userinfocard-temporary-account-bucketcount": "Mellombelskontoar frå alle tilknytte IP-adresser: $1"
 }

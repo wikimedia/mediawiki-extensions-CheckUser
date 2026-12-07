@@ -11,6 +11,7 @@
 	},
 	"checkuser-global-contributions-link": "globalni prispevki",
 	"checkuser-global-contributions-link-sidebar": "Globalni prispevki",
+	"checkuser-global-contributions-summary": "Pridobi urejanja uporabnika v vseh viki projektih v {{PLURAL:$1|zadnjem $1 dnevu|zadnjih $1 dneh}}.",
 	"checkuser-global-contributions": "Iskanje globalnih prispevkov",
 	"checkuser-global-contributions-permission-error-title": "Napaka dovoljenja",
 	"checkuser-global-contributions-permission-error-description": "Za ogled globalnih prispevkov sprejmite sporazum v [[Special:GlobalPreferences|svojih globalnih nastavitvah]].",
@@ -20,5 +21,6 @@
 	"checkuser-global-contributions-target-placeholder": "Uporabniško ime, IP-naslov ali razpon",
 	"checkuser-global-contributions-search-form-wrapper": "Iskanje globalnih prispevkov",
 	"checkuser-global-contributions-results-title": "Globalni prispevki $1",
+	"checkuser-global-contributions-no-results-no-permissions": "<strong>Z vašo poizvedbo se ne ujema noben zadetek</strong> Morda nimate dovoljenja za ogled IP-naslovov, ki jih uporabljajo začasni računi.",
 	"checkuser-ipinfo-global-contributions-value": "{{PLURAL:$1|$1 globalno urejanje|$1 globalni urejanji|$1 globalna urejanja|$1 globalnih urejanj|0=Brez globalnih urejanj}}"
 }

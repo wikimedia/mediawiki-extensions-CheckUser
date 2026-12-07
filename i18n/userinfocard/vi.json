@@ -35,6 +35,7 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|}}Tham gia vào $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Đã tham gia}} vào hoặc trước năm 2005",
 	"checkuser-userinfocard-active-wikis-label": "Wiki hoạt động tích cực",
+	"checkuser-userinfocard-active-wikis-showmore": "Hiện +$1 {{PLURAL:$1|wiki}}",
 	"checkuser-userinfocard-active-wikis-showless": "Ẩn $1 {{PLURAL:$1|wiki}} gần nhất",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Số lệnh cấm đang có hiệu lực tại các wiki khác: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Lệnh cấm đang có hiệu lực từ mọi wiki: $1 ($2 trên wiki này)",
