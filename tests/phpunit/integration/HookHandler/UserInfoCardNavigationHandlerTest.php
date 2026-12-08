@@ -167,10 +167,43 @@ class UserInfoCardNavigationHandlerTest extends MediaWikiIntegrationTestCase {
 		$this->assertArrayNotHasKey( self::ITEM_KEY, $links['views'] );
 	}
 
-	public function testDoesNotAddItemOnSpecialPageWithRelevantUser() {
+	/** @dataProvider provideContributionsPages */
+	public function testAddsItemOnContributionsPage( string $specialPage ) {
+		$target = $this->getTestUser()->getUser();
+		[ $links, $output ] = $this->runHook(
+			SpecialPage::getTitleFor( $specialPage, $target->getName() ),
+			$this->getViewer(),
+			$target
+		);
+
+		$this->assertArrayHasKey( self::ITEM_KEY, $links['views'] );
+		$this->assertSame( 'userAvatar', $links['views'][self::ITEM_KEY]['icon'] );
+		$this->assertSame( [ $target->getName() ], $links['views'][self::ITEM_KEY]['tooltip-params'] );
+		$this->assertContains( 'ext.checkUser.userInfoCard', $output->getModules() );
+		$this->assertContains( 'ext.checkUser.styles', $output->getModuleStyles() );
+	}
+
+	public static function provideContributionsPages(): array {
+		return [
+			'Contributions' => [ 'Contributions' ],
+			'DeletedContributions' => [ 'DeletedContributions' ],
+		];
+	}
+
+	public function testDoesNotAddItemOnContributionsPageWithoutTarget() {
+		[ $links, $output ] = $this->runHook(
+			SpecialPage::getTitleFor( 'Contributions' ),
+			$this->getViewer()
+		);
+
+		$this->assertArrayNotHasKey( self::ITEM_KEY, $links['views'] );
+		$this->assertNotContains( 'ext.checkUser.userInfoCard', $output->getModules() );
+	}
+
+	public function testDoesNotAddItemOnOtherSpecialPageWithRelevantUser() {
 		$target = $this->getTestSysop()->getUser();
 		[ $links ] = $this->runHook(
-			SpecialPage::getTitleFor( 'Contributions', $target->getName() ),
+			SpecialPage::getTitleFor( 'Log' ),
 			$this->getViewer(),
 			$target
 		);
@@ -178,7 +211,7 @@ class UserInfoCardNavigationHandlerTest extends MediaWikiIntegrationTestCase {
 		$this->assertArrayNotHasKey(
 			self::ITEM_KEY,
 			$links['views'],
-			'Special pages have a relevant user, but no page navigation to use'
+			'Other special pages should not show the card in the page navigation'
 		);
 	}
 

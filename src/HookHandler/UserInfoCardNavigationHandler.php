@@ -9,7 +9,7 @@ use MediaWiki\Skin\Hook\SkinTemplateNavigation__UniversalHook;
 use MediaWiki\Skin\SkinTemplate;
 
 /**
- * Adds a UserInfoCard trigger to the page navigation of user pages and user talk pages.
+ * Adds a UserInfoCard trigger to the page navigation of user, user talk, and contributions pages.
  */
 class UserInfoCardNavigationHandler implements SkinTemplateNavigation__UniversalHook {
 
@@ -53,7 +53,14 @@ class UserInfoCardNavigationHandler implements SkinTemplateNavigation__Universal
 	}
 
 	private function shouldAddUserInfoCard( SkinTemplate $skinTemplate ): bool {
-		if ( !$skinTemplate->getTitle()?->hasSubjectNamespace( NS_USER ) ) {
+		$title = $skinTemplate->getTitle();
+		if (
+			!$title || (
+				!$title->hasSubjectNamespace( NS_USER ) &&
+				!$title->isSpecial( 'Contributions' ) &&
+				!$title->isSpecial( 'DeletedContributions' )
+			)
+		) {
 			return false;
 		}
 
