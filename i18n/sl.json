@@ -26,7 +26,7 @@
 	"right-checkuser-temporary-account-log": "Ogled dnevnika dostopa do IP-naslovov začasnih računov",
 	"grant-checkuser": "Dostop do podatkov preverjanja uporabnikov",
 	"action-checkuser": "preverjati uporabnikovih IP-naslovov in drugih podatkov",
-	"action-checkuser-log": "dostopati do dnevnika preverjanj uporabnikov",
+	"action-checkuser-log": "ogled dnevnika preverjanj uporabnikov",
 	"action-checkuser-temporary-account": "ogled IP-naslovov, ki jih uporabljajo začasni računi",
 	"action-checkuser-temporary-account-log": "ogled dnevnika dostopa do IP-naslovov začasnih računov",
 	"grouppage-checkuser": "{{ns:project}}:Preverjevalci uporabnikov",
