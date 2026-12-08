@@ -181,7 +181,7 @@
 	"checkuser-rest-userinfo-sharedblocked-too-many-edits": "此資料適用於編輯次數少於 $1 {{PLURAL:$1|次}}的使用者。",
 	"rangecalculator": "IP區段計算機",
 	"rangecalculator-summary": "此工具可讓您計算一組IP位址清單之間的共通範圍。目前此工具僅能計算一個共通範圍，且無法混用IPv4與IPv6位址。",
-	"abusefilter-edit-builder-vars-checkuser-user-ip": "執行該動作時所使用的IP位址，適用於所有帳戶的類型（$1）",
+	"abusefilter-edit-builder-vars-checkuser-user-ip": "執行該動作時所使用的IP位址，適用於所有的帳戶類型（$1）",
 	"abusefilter-edit-builder-vars-checkuser-user-agent": "用於執行該動作的請求所使用的使用者代理(UA)字串 ($1)",
 	"abusefilter-edit-builder-vars-checkuser-client-hints-architecture": "用戶端提示：CPU 架構 ($1)",
 	"abusefilter-edit-builder-vars-checkuser-client-hints-bitness": "用戶端提示：CPU位元數 ($1)",

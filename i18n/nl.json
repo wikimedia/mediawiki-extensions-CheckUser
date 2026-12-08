@@ -80,7 +80,7 @@
 	"checkuser-range-outside-limit": "Het bereik $1 valt buiten de toegestane limieten.",
 	"checkuser-empty": "Het logboek bevat geen regels.",
 	"checkuser-nomatch": "Geen overeenkomsten gevonden.",
-	"checkuser-nomatch-edits": "Niets gevonden.\nDe laatste bewerking was op $1 om $2.",
+	"checkuser-nomatch-edits": "Niets gevonden.\nDe laatste bewerking of in het logboek opgenomen handeling was op $1 om $2.",
 	"checkuser-check": "Controleren",
 	"checkuser-toollink-check": "controleren",
 	"checkuser-check-this-user": "Deze gebruiker controleren",

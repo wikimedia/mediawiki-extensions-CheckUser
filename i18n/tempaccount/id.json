@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"AF1011",
 			"Agam Riyandana",
 			"Akmaie Ajam",
 			"Arief",
@@ -26,8 +27,16 @@
 			"Veracious"
 		]
 	},
+	"group-temporary-account-viewer": "Penampil IP Akun Sementara",
+	"group-temporary-account-viewer-member": "{{GENDER:$1|Penampil IP Akun Sementara}}",
+	"right-checkuser-temporary-account": "Lihat alamat IP yang digunakan oleh akun sementara",
+	"checkuser-ip-contributions-permission-error-title": "Kesalahan izin",
 	"checkuser-ip-contributions-tab-label-contributions": "Kontribusi",
 	"checkuser-ip-contributions-tab-label-archive-contributions": "Kontribusi yang dihapus",
 	"prefs-checkuser-tempaccount": "Pengungkapan IP akun sementara",
-	"checkuser-tempaccount-enable-preference": "Aktifkan kemampuan untuk menampilkan alamat IP akun sementara."
+	"checkuser-tempaccount-enable-preference": "Aktifkan kemampuan untuk menampilkan alamat IP akun sementara.",
+	"checkuser-tempaccount-reveal-ip-button-label": "Tampilkan IP",
+	"checkuser-tempaccount-reveal-ip-missing": "tidak tersedia",
+	"checkuser-tempaccount-reveal-ip-expired": "tidak tersedia lagi",
+	"checkuser-tempaccount-reveal-ip-error": "Galat"
 }

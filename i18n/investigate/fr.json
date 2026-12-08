@@ -145,5 +145,6 @@
 	"checkuser-investigate-compare-table-header-username": "Nom d’utilisateur",
 	"checkuser-investigate-compare-table-header-activity": "Plage de dates",
 	"checkuser-investigate-compare-table-header-ip": "Adresse IP",
-	"checkuser-investigate-compare-table-header-useragent": "Agent utilisateur"
+	"checkuser-investigate-compare-table-header-useragent": "Agent utilisateur",
+	"checkuser-investigate-compare-table-header-clienthints": "Indices liés au client"
 }
