@@ -46,6 +46,7 @@ class AbuseFilterHandlerTest extends MediaWikiIntegrationTestCase {
 		'checkuser_client_hints_platform',
 		'checkuser_client_hints_platform_version',
 		'checkuser_client_hints_wow64',
+		'checkuser_api_user_agent',
 	];
 
 	private const array EDGE_HEADER_VARIABLES = [
@@ -657,6 +658,7 @@ class AbuseFilterHandlerTest extends MediaWikiIntegrationTestCase {
 			'x-is-browser' => '5',
 			'x-ja3n' => 'abc123',
 			'x-ja4h' => 'def456',
+			'Api-User-Agent' => 'API user agent',
 		] );
 		RequestContext::getMain()->setRequest( $request );
 
@@ -743,6 +745,7 @@ class AbuseFilterHandlerTest extends MediaWikiIntegrationTestCase {
 				'checkuser_is_browser' => 5,
 				'checkuser_ja3n' => 'abc123',
 				'checkuser_ja4h' => 'def456',
+				'checkuser_api_user_agent' => 'API user agent',
 			};
 
 			yield from [
