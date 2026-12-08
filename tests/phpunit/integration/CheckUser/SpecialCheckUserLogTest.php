@@ -34,11 +34,11 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 
 	use SuggestedInvestigationsTestTrait;
 
-	private static User $testCheckUser;
-	private static User $blockedCheckUser;
-	private static User $firstTestUser;
-	private static User $secondTestUser;
-	private static User $testSuppressor;
+	private static UserIdentity $testCheckUser;
+	private static UserIdentity $blockedCheckUser;
+	private static UserIdentity $firstTestUser;
+	private static UserIdentity $secondTestUser;
+	private static UserIdentity $testSuppressor;
 
 	protected function newSpecialPage(): SpecialCheckUserLog {
 		/** @var SpecialCheckUserLog */
@@ -109,14 +109,14 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 	 * @return User
 	 */
 	private function getTestCheckUser(): User {
-		$testCheckUser = self::$testCheckUser;
+		$testCheckUser = $this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$testCheckUser );
 		RequestContext::getMain()->setUser( $testCheckUser );
 		return $testCheckUser;
 	}
 
 	public function testLoadSpecialPageWhileBlocked() {
 		$this->expectException( UserBlockedError::class );
-		$testCheckUser = self::$blockedCheckUser;
+		$testCheckUser = $this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$blockedCheckUser );
 		RequestContext::getMain()->setUser( $testCheckUser );
 		// Execute the special page which should throw a UserBlockedError.
 		$this->executeSpecialPage( '', new FauxRequest(), null, $testCheckUser );
@@ -288,9 +288,7 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 	}
 
 	public function testPagingShowsChecksThatShareATimestamp(): void {
-		// A new User object, as the shared one can keep services from an earlier test
-		$checkUser = $this->getServiceContainer()->getUserFactory()->newFromId( self::$testCheckUser->getId() );
-		RequestContext::getMain()->setUser( $checkUser );
+		$checkUser = $this->getTestCheckUser();
 		$shownLogIds = [];
 		$request = new FauxRequest( [ 'cuReasonSearch' => 'Same second', 'limit' => 2 ] );
 		while ( $request && count( $shownLogIds ) < 10 ) {
@@ -314,20 +312,20 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 	public function addDBDataOnce() {
 		// Create two test users that will be referenced in the tests. These are constructed here to avoid creating the
 		// users on each test.
-		$firstTestUser = ( new TestUser( 'CheckUserLogTestUser1' ) )->getUser();
-		$secondTestUser = ( new TestUser( 'CheckUserLogTestUser1' ) )->getUser();
+		$firstTestUser = ( new TestUser( 'CheckUserLogTestUser1' ) )->getUserIdentity();
+		$secondTestUser = ( new TestUser( 'CheckUserLogTestUser1' ) )->getUserIdentity();
 		// Store some testing users for the tests to use to avoid them needing to call ::getTestUser and then
 		// potentially causing the users table to be truncated.
-		self::$testCheckUser = $this->getTestUser( [ 'checkuser', 'sysop' ] )->getUser();
-		self::$blockedCheckUser = $this->getTestUser( [ 'checkuser' ] )->getUser();
+		self::$testCheckUser = $this->getTestUser( [ 'checkuser', 'sysop' ] )->getUserIdentity();
+		self::$blockedCheckUser = $this->getTestUser( [ 'checkuser' ] )->getUserIdentity();
 		self::$firstTestUser = $firstTestUser;
 		self::$secondTestUser = $secondTestUser;
-		self::$testSuppressor = $this->getTestUser( [ 'suppress', 'sysop' ] )->getUser();
+		self::$testSuppressor = $this->getTestUser( [ 'suppress', 'sysop' ] )->getUserIdentity();
 		// Actually block the blocked checkuser user
 		$blockStatus = $this->getServiceContainer()->getBlockUserFactory()
 			->newBlockUser(
 				self::$blockedCheckUser,
-				self::$testSuppressor,
+				$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$testSuppressor ),
 				'infinity',
 				'block to test user cannot view log if blocked',
 			)->placeBlock();
