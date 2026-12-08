@@ -60,6 +60,7 @@ class AbuseFilterHandler implements
 		'checkuser_client_hints_platform' => 'platform',
 		'checkuser_client_hints_platform_version' => 'platformVersion',
 		'checkuser_client_hints_wow64' => 'woW64',
+		'checkuser_api_user_agent' => 'apiUserAgent',
 	];
 
 	/**
@@ -263,6 +264,7 @@ class AbuseFilterHandler implements
 			// * abusefilter-edit-builder-vars-checkuser-user-ip
 			// * abusefilter-edit-builder-vars-checkuser-user-agent
 			// * abusefilter-edit-builder-vars-checkuser-client-hints-*
+			// * abusefilter-edit-builder-vars-checkuser-api-user-agent
 			// * abusefilter-edit-builder-vars-checkuser-is-browser
 			// * abusefilter-edit-builder-vars-checkuser-ja3n
 			// * abusefilter-edit-builder-vars-checkuser-ja4h
