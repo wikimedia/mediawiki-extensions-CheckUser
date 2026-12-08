@@ -221,6 +221,7 @@ $specialPageAliases['he'] = [
 	'Investigate' => [ 'חקירה' ],
 	'InvestigateBlock' => [ 'חסימה_מרובה' ],
 	'IPContributions' => [ 'תרומות_IP' ],
+	'SuggestedInvestigations' => [ 'חקירות_מוצעות' ],
 	'RangeCalculator' => [ 'מחשבון_טווח' ],
 ];
 
