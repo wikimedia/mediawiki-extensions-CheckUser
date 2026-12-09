@@ -33,6 +33,7 @@ class PageDisplayTest extends MediaWikiIntegrationTestCase {
 			],
 		];
 		$conf->suffixes = [ 'wiki' ];
+		$conf->wikis = [ 'enwiki', 'metawiki' ];
 		$this->setMwGlobals( 'wgConf', $conf );
 	}
 
