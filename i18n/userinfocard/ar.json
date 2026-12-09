@@ -55,6 +55,7 @@
 	"checkuser-userinfocard-checks-empty": "التحقق: $1",
 	"checkuser-userinfocard-suggested-investigations": "قضايا التحقيق المقترحة: $1",
 	"checkuser-userinfocard-abusefilter-hits": "عدد ضربات مرشح الإساءة: $1",
+	"checkuser-userinfocard-abusereview-flags": "علامات AbuseReview (آخر التعديلات، حتى $2 {{PLURAL:$2| يوم|أيام}}): $1",
 	"checkuser-userinfocard-has-checkuser-data": "{{GENDER:$2|كان نشطًا|كانت نشطة}} في آخر $1 {{PLURAL:$1|يوم|يوم|يوم|أيام|يوم}}",
 	"checkuser-userinfocard-sharedblocked-button": "تحقق من وجود حسابات ممنوعة مرتبطة",
 	"checkuser-userinfocard-sharedblocked-button-tooltip": "اعرض عدد الحسابات الممنوعة التي استخدمت نفس عناوين بروتوكول الإنترنت أو نفس إصدارات المتصفح.",

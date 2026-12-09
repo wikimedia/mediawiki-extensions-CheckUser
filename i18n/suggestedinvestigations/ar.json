@@ -30,6 +30,7 @@
 	"checkuser-si-cases-link": "حالات SI",
 	"checkuser-suggestedinvestigations": "التحقيقات المقترحة",
 	"checkuser-suggestedinvestigations-autoclose-reason": "إغلاق تلقائي عندما يتم حجب جميع الحسابات أو إغلاقها",
+	"checkuser-suggestedinvestigations-date-created": "تاريخ الإنشاء: $1",
 	"checkuser-suggestedinvestigations-detail-view": "{{int:checkuser-suggestedinvestigations}}: الحالة $1",
 	"checkuser-suggestedinvestigations-detail-view-not-found": "{{int:checkuser-suggestedinvestigations}}: لم يتم العثور على الحالة",
 	"checkuser-suggestedinvestigations-detail-view-not-found-page-text": "لم يتم العثور على حالة ذات معرف عنوان URL \" $1 \".",
