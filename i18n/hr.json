@@ -58,5 +58,6 @@
 	"checkuser-search-submit": "Traži",
 	"checkuser-ipeditcount": "~$1 od svih suradnika",
 	"logentry-checkuser-private-event-autocreate-account": "je automatski stvoren",
-	"logentry-checkuser-private-event-create-account": "je napravljen"
+	"logentry-checkuser-private-event-create-account": "je napravljen",
+	"rangecalculator": "Izračun raspona IP adresa"
 }
