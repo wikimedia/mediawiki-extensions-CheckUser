@@ -14,7 +14,7 @@ class CheckUserGetIPsPager extends AbstractCheckUserPager {
 	/** @inheritDoc */
 	public function formatRow( $row ): string {
 		$lang = $this->getLanguage();
-		$ip = IPUtils::prettifyIP( IPUtils::formatHex( $row->ip_hex ) );
+		$ip = IPUtils::prettifyIP( IPUtils::formatHex( (string)$row->ip_hex ) );
 		$templateParams = [];
 		$templateParams['ipLink'] = $this->getSelfLink(
 			$ip,
