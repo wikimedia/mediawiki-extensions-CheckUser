@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\CheckUser\Tests\Integration\Services;
 
+use LogicException;
 use MediaWiki\CommentStore\CommentStore;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
@@ -44,7 +45,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 
 	public function commonTestAddLogEntry(
 		$logType,
-		UserIdentity $target,
+		?UserIdentity $target,
 		$reason,
 		$assertSelectFieldNames,
 		$assertSelectFieldValues
@@ -197,16 +198,17 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/** @dataProvider provideAddLogEntryUserAgent */
-	public function testAddLogEntryUserAgent( ?string $userAgent ): void {
+	public function testAddLogEntryUserAgent( ?UserIdentity $target, ?string $userAgent ): void {
 		$this->setUpObject()->addLogEntry(
 			$this->getTestUser( 'checkuser' )->getUser(),
 			'ipusers',
-			UserIdentityValue::newAnonymous( '127.0.0.1' ),
+			$target,
 			'',
 			userAgent: $userAgent
 		);
 		DeferredUpdates::doUpdates();
-		// Uses ::assertSame as ::assertFieldValue would not distinguish between null and an empty string
+		// Uses ::assertSame as ::assertFieldValue or ::assertRowValue would not distinguish between null
+		// and an empty string
 		$this->assertSame(
 			$userAgent,
 			$this->newSelectQueryBuilder()
@@ -215,14 +217,54 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 				->caller( __METHOD__ )
 				->fetchField()
 		);
+		if ( $target !== null ) {
+			$this->newSelectQueryBuilder()
+				->select( [ 'cul_target_text', 'cul_target_id' ] )
+				->from( 'cu_log' )
+				->caller( __METHOD__ )
+				->assertRowValue( [ $target->getName(), $target->getId() ] );
+		} else {
+			$this->newSelectQueryBuilder()
+				->select( [ 'cul_target_text', 'cul_target_id' ] )
+				->from( 'cu_log' )
+				->caller( __METHOD__ )
+				->assertRowValue( [ '', 0 ] );
+		}
 	}
 
 	public static function provideAddLogEntryUserAgent(): array {
 		return [
-			'No User-Agent string' => [ 'userAgent' => null ],
-			'User-Agent string provided' => [ 'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0' ],
-			'Purged User-Agent string' => [ 'userAgent' => '' ],
+			'No User-Agent string with target' => [
+				'target' => UserIdentityValue::newAnonymous( '127.0.0.1' ),
+				'userAgent' => null,
+			],
+			'User-Agent string provided with target' => [
+				'target' => UserIdentityValue::newRegistered( 123, 'TestAccount' ),
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+			],
+			'Purged User-Agent string with target' => [
+				'target' => UserIdentityValue::newAnonymous( '127.0.0.1' ),
+				'userAgent' => '',
+			],
+			'User-Agent string provided without target' => [
+				'target' => null,
+				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
+			],
+			'Purged User-Agent string without target' => [
+				'target' => null,
+				'userAgent' => '',
+			],
 		];
+	}
+
+	public function testAddLogEntryThrowsWhenNoTargetOrUserAgent(): void {
+		$this->expectException( LogicException::class );
+		$this->setUpObject()->addLogEntry(
+			$this->getTestUser( 'checkuser' )->getUser(),
+			'ipusers',
+			null,
+			'test'
+		);
 	}
 
 	/** @dataProvider provideAddLogEntryReasonId */

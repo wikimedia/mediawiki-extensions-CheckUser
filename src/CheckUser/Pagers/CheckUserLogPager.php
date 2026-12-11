@@ -165,7 +165,13 @@ class CheckUserLogPager extends RangeChronologicalPager {
 			$userName = $row->actor_name;
 		}
 
-		[ $target, $targetName ] = $this->getTargetHtmlAndName( $row );
+		$isUserAgentOnlyCheck = $row->cul_target_text === '' && $row->cul_user_agent !== null;
+		if ( $isUserAgentOnlyCheck ) {
+			$target = Html::element( 'span', [ 'dir' => 'ltr' ], $row->cul_user_agent );
+			$targetName = '';
+		} else {
+			[ $target, $targetName ] = $this->getTargetHtmlAndName( $row );
+		}
 
 		$lang = $this->getLanguage();
 		$contextUser = $this->getUser();
@@ -178,13 +184,29 @@ class CheckUserLogPager extends RangeChronologicalPager {
 		// * checkuser-log-entry-useractions
 		// * checkuser-log-entry-investigate
 		// * checkuser-log-entry-af-view-protected-var-value
+		// * checkuser-log-entry-useragent-only-userips
+		// * checkuser-log-entry-useragent-only-useractions
+		// * checkuser-log-entry-useragent-only-ipusers
+		// * checkuser-log-entry-useragent-only-purged-userips
+		// * checkuser-log-entry-useragent-only-purged-useractions
+		// * checkuser-log-entry-useragent-only-purged-ipusers
 		$logType = match ( $row->cul_type ) {
 			'ipedits' => 'ipactions',
 			'ipedits-xff' => 'ipactions-xff',
 			'useredits' => 'useractions',
 			default => $row->cul_type,
 		};
-		$rowContent = $this->msg( 'checkuser-log-entry-' . $logType )
+		if ( !$isUserAgentOnlyCheck ) {
+			$messageKey = 'checkuser-log-entry-' . $logType;
+		} else {
+			$messageKey = 'checkuser-log-entry-useragent-only-';
+			if ( $row->cul_user_agent === '' ) {
+				$messageKey .= 'purged-';
+			}
+			$messageKey .= $logType;
+		}
+
+		$rowContent = $this->msg( $messageKey )
 			->rawParams(
 				$user,
 				$target,
@@ -207,7 +229,9 @@ class CheckUserLogPager extends RangeChronologicalPager {
 				$userName,
 				$targetName
 			)->parse();
-		$rowContent .= $this->getUserAgentDescription( $row->cul_user_agent );
+		if ( !$isUserAgentOnlyCheck ) {
+			$rowContent .= $this->getUserAgentDescription( $row->cul_user_agent );
+		}
 		$rowContent .= $this->commentFormatter->formatBlock(
 			$this->commentStore->getComment( 'cul_reason', $row )->text
 		);
@@ -395,7 +419,7 @@ class CheckUserLogPager extends RangeChronologicalPager {
 			// Performer
 			$lb->add( NS_USER, $row->actor_name );
 
-			if ( $row->cul_type == 'userips' || $row->cul_type == 'useredits' ) {
+			if ( ( $row->cul_type == 'userips' || $row->cul_type == 'useredits' ) && $row->cul_target_text !== '' ) {
 				$targetUser = new UserIdentityValue( (int)$row->cul_target_id, $row->cul_target_text );
 				$lb->addUser( $targetUser );
 			}

@@ -481,7 +481,7 @@
 			},
 			{
 				"name": "cul_target_text",
-				"comment": "Username, IP address, IP range, or XFF IP. What this column contains depends on cul_type",
+				"comment": "Username, IP address, IP range, or XFF IP. What this column contains depends on cul_type. If an empty string, then the search provided no target (and instead just searched by user agent string).",
 				"type": "blob",
 				"options": { "notnull": true, "length": 65530 }
 			},

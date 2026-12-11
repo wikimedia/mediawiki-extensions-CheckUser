@@ -50,23 +50,29 @@ class CheckUserLogService {
 	 *
 	 * @param UserIdentity $user
 	 * @param string $logType
-	 * @param UserIdentity $target The user, IP address or IP range that was checked. Must be from the local wiki.
+	 * @param UserIdentity|null $target The user, IP address or IP range that was checked, or null if the
+	 *    check had no target and so was only by a User-Agent string. Must be from the local wiki.
 	 * @param string $reason
 	 * @param string|null $userAgent The User-Agent string the check was filtered by, or null if the
-	 *    check was not filtered by a User-Agent string
+	 *    check was not filtered by a User-Agent string. An empty string indicates a check included a User-Agent
+	 *    string that has been later purged, so should never be provided by non-test code.
 	 * @param bool $silenceReplicasOnlyExpectations Whether to silence {@link TransactionProfiler} warnings
 	 *    about making writes or accessing primary DB connections. Default this is not silenced.
 	 */
 	public function addLogEntry(
 		UserIdentity $user,
 		string $logType,
-		UserIdentity $target,
+		?UserIdentity $target,
 		string $reason,
 		?string $userAgent = null,
 		bool $silenceReplicasOnlyExpectations = false
 	): void {
-		$target->assertWiki( UserIdentity::LOCAL );
-		$targetName = trim( $target->getName() );
+		if ( $userAgent === null && $target === null ) {
+			throw new LogicException( 'Either a target or a User-Agent string must be provided' );
+		}
+
+		$target?->assertWiki( UserIdentity::LOCAL );
+		$targetName = trim( $target?->getName() ?? '' );
 
 		if ( IPUtils::isIPAddress( $targetName ) ) {
 			[ $rangeStart, $rangeEnd ] = IPUtils::parseRange( $targetName );
@@ -94,7 +100,7 @@ class CheckUserLogService {
 		$data = [
 			'cul_actor' => $this->actorStore->acquireActorId( $user, $dbw ),
 			'cul_type' => $logType,
-			'cul_target_id' => $target->getId(),
+			'cul_target_id' => $target?->getId() ?? 0,
 			'cul_target_text' => $targetName,
 			'cul_target_hex' => $targetHex,
 			'cul_range_start' => $rangeStart,

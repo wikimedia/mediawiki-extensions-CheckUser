@@ -521,6 +521,58 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		];
 	}
 
+	/** @dataProvider provideUserAgentOnlyLogEntry */
+	public function testUserAgentOnlyLogEntry(
+		string $reason,
+		string $expectedMessageKey,
+		?string $expectedTargetHtml
+	): void {
+		$request = new FauxRequest( [ 'cuReasonSearch' => $reason ] );
+		[ $html ] = $this->executeSpecialPage( '', $request, null, $this->getTestCheckUser() );
+
+		$logEntry = $this->assertSelectorMatchesOneElementInNode(
+			DOMUtils::parseHTML( $html ),
+			'li[data-mw-culogid]'
+		);
+		$logEntryHtml = DOMCompat::getInnerHTML( $logEntry );
+
+		$this->assertStringContainsString(
+			"($expectedMessageKey: ",
+			$logEntryHtml,
+			'User agent only checks should use the user agent only message'
+		);
+		if ( $expectedTargetHtml !== null ) {
+			$this->assertStringContainsString(
+				$expectedTargetHtml,
+				$logEntryHtml,
+				'User agent should be shown as the target of the check'
+			);
+		}
+		$this->assertNull(
+			DOMCompat::querySelector( $logEntry, '.mw-checkuser-log-entry-useragent' ),
+			'User agent should not be shown again after the check description'
+		);
+	}
+
+	public static function provideUserAgentOnlyLogEntry(): array {
+		return [
+			'User agent only check on IP users' => [
+				'reason' => 'User agent only check for IPs',
+				'expectedMessageKey' => 'checkuser-log-entry-useragent-only-ipusers',
+				'expectedTargetHtml' => Html::element(
+					'span',
+					[ 'dir' => 'ltr' ],
+					'Mozilla/5.0 (Windows NT 10.0) Chrome/120.0'
+				),
+			],
+			'User agent only check with a purged user agent' => [
+				'reason' => 'User agent only check with purged user agent',
+				'expectedMessageKey' => 'checkuser-log-entry-useragent-only-purged-useractions',
+				'expectedTargetHtml' => null,
+			],
+		];
+	}
+
 	public function addDBDataOnce() {
 		// Create two test users that will be referenced in the tests. These are constructed here to avoid creating the
 		// users on each test.
@@ -615,6 +667,23 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				'logType' => 'userips',
 				'timestamp' => '20240701000000',
 				'reason' => 'Check on hidden user',
+			],
+			// Checks for ::testUserAgentOnlyLogEntry
+			[
+				'target' => null,
+				'initiator' => self::$testCheckUser,
+				'logType' => 'useredits',
+				'timestamp' => '20240504030209',
+				'reason' => 'User agent only check with purged user agent',
+				'userAgent' => '',
+			],
+			[
+				'target' => null,
+				'initiator' => self::$testCheckUser,
+				'logType' => 'ipusers',
+				'timestamp' => '20240504030210',
+				'reason' => 'User agent only check for IPs',
+				'userAgent' => 'Mozilla/5.0 (Windows NT 10.0) Chrome/120.0',
 			],
 		];
 		foreach ( $logEntryData as $i => $data ) {

@@ -293,6 +293,24 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 		];
 	}
 
+	public function testReturnsDataForUserAgentOnlyCheck(): void {
+		/** @var CheckUserLogService $checkUserLogService */
+		$checkUserLogService = $this->getServiceContainer()->get( 'CheckUserLogService' );
+		$checkUserLogService->addLogEntry(
+			$this->getTestSysop()->getUser(),
+			'useredits',
+			null,
+			'testing',
+			userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0'
+		);
+		DeferredUpdates::doUpdates();
+
+		$result = $this->doCheckUserLogApiRequest()[0]['query']['checkuserlog']['entries'];
+		$this->assertCount( 1, $result, 'Should only be one CheckUserLog entry returned.' );
+		$this->assertSame( '', $result[0]['target'], 'The check should have no target' );
+		$this->assertSame( 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0', $result[0]['useragent'] );
+	}
+
 	/** @dataProvider provideUserAgentFilter */
 	public function testUserAgentFilter( bool $enabled, string $userAgent, array $expectedReasons ): void {
 		$this->overrideConfigValue( 'CheckUserUserAgentSearchEnabled', $enabled );
