@@ -50,10 +50,8 @@ class CheckUserLogService {
 	 *
 	 * @param UserIdentity $user
 	 * @param string $logType
-	 * @param string $targetType
-	 * @param string $target
+	 * @param UserIdentity $target The user, IP address or IP range that was checked. Must be from the local wiki.
 	 * @param string $reason
-	 * @param int $targetID
 	 * @param string|null $userAgent The User-Agent string the check was filtered by, or null if the
 	 *    check was not filtered by a User-Agent string
 	 * @param bool $silenceReplicasOnlyExpectations Whether to silence {@link TransactionProfiler} warnings
@@ -62,15 +60,16 @@ class CheckUserLogService {
 	public function addLogEntry(
 		UserIdentity $user,
 		string $logType,
-		string $targetType,
-		string $target,
+		UserIdentity $target,
 		string $reason,
-		int $targetID = 0,
 		?string $userAgent = null,
 		bool $silenceReplicasOnlyExpectations = false
 	): void {
-		if ( $targetType == 'ip' ) {
-			[ $rangeStart, $rangeEnd ] = IPUtils::parseRange( $target );
+		$target->assertWiki( UserIdentity::LOCAL );
+		$targetName = trim( $target->getName() );
+
+		if ( IPUtils::isIPAddress( $targetName ) ) {
+			[ $rangeStart, $rangeEnd ] = IPUtils::parseRange( $targetName );
 			$targetHex = $rangeStart;
 			if ( $rangeStart == $rangeEnd ) {
 				$rangeStart = '';
@@ -95,8 +94,8 @@ class CheckUserLogService {
 		$data = [
 			'cul_actor' => $this->actorStore->acquireActorId( $user, $dbw ),
 			'cul_type' => $logType,
-			'cul_target_id' => $targetID,
-			'cul_target_text' => trim( $target ),
+			'cul_target_id' => $target->getId(),
+			'cul_target_text' => $targetName,
 			'cul_target_hex' => $targetHex,
 			'cul_range_start' => $rangeStart,
 			'cul_range_end' => $rangeEnd,

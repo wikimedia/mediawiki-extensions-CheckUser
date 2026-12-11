@@ -17,7 +17,6 @@ use MediaWiki\User\User;
 use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityValue;
 use TestUser;
-use Wikimedia\IPUtils;
 use Wikimedia\Parsoid\Core\DOMCompat;
 use Wikimedia\Parsoid\Ext\DOMUtils;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
@@ -486,16 +485,11 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		];
 		foreach ( $logEntryData as $i => $data ) {
 			ConvertibleTimestamp::setFakeTime( $data['timestamp'] );
-			/** @var UserIdentity $target */
-			$target = $data['target'];
-			$targetType = IPUtils::isIPAddress( $target->getName() ) ? 'ip' : 'user';
 			$checkUserLogService->addLogEntry(
 				$data['initiator'],
 				$data['logType'],
-				$targetType,
-				$target->getName(),
+				$data['target'],
 				"Check $i",
-				$target->getId(),
 				userAgent: $data['userAgent'] ?? null
 			);
 		}
@@ -505,10 +499,8 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 			$checkUserLogService->addLogEntry(
 				self::$testCheckUser,
 				'userips',
-				'user',
-				self::$firstTestUser->getName(),
-				'Same second',
-				self::$firstTestUser->getId()
+				self::$firstTestUser,
+				'Same second'
 			);
 		}
 		ConvertibleTimestamp::setFakeTime( false );

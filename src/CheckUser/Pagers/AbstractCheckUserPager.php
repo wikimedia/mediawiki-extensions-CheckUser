@@ -155,10 +155,8 @@ abstract class AbstractCheckUserPager extends RangeChronologicalPager implements
 			$this->checkUserLogService->addLogEntry(
 				$this->getUser(),
 				$this->logType,
-				$target->getId() ? 'user' : 'ip',
-				$target->getName(),
+				$target,
 				$this->opts->getValue( 'reason' ),
-				$target->getId(),
 				// Use null when not filtering by User-Agent, as an empty string means it was purged
 				userAgent: $this->getUserAgent() !== '' ? $this->getUserAgent() : null
 			);

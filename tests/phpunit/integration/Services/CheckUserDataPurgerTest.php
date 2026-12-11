@@ -6,6 +6,7 @@ namespace MediaWiki\Extension\CheckUser\Tests\Integration\Services;
 
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\CheckUser\Services\CheckUserDataPurger;
+use MediaWiki\User\UserIdentityValue;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
@@ -30,8 +31,7 @@ class CheckUserDataPurgerTest extends MediaWikiIntegrationTestCase {
 			$checkUserLogService->addLogEntry(
 				$performer,
 				'ipusers',
-				'ip',
-				'127.0.0.1',
+				UserIdentityValue::newAnonymous( '127.0.0.1' ),
 				'',
 				userAgent: $row['userAgent']
 			);

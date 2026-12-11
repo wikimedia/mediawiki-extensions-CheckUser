@@ -11,6 +11,7 @@ use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLookupUtils;
 use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\User\UserFactory;
+use MediaWiki\User\UserIdentityValue;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\IPUtils;
 use Wikimedia\Rdbms\IConnectionProvider;
@@ -104,8 +105,7 @@ class ApiQueryCheckUserIpUsersResponse extends ApiQueryCheckUserAbstractResponse
 		$this->checkUserLogService->addLogEntry(
 			$this->module->getUser(),
 			$logType,
-			'ip',
-			$this->target,
+			UserIdentityValue::newAnonymous( $this->target ),
 			$this->reason
 		);
 		return $resultUsers;

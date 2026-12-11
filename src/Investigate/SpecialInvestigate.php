@@ -27,6 +27,7 @@ use MediaWiki\SpecialPage\FormSpecialPage;
 use MediaWiki\Status\Status;
 use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentityLookup;
+use MediaWiki\User\UserIdentityValue;
 use MediaWiki\Utils\UrlUtils;
 use OOUI\ButtonGroupWidget;
 use OOUI\ButtonWidget;
@@ -791,22 +792,18 @@ class SpecialInvestigate extends FormSpecialPage {
 
 		foreach ( $targets as $target ) {
 			if ( IPUtils::isIPAddress( $target ) ) {
-				$targetType = 'ip';
-				$targetId = 0;
+				$targetIdentity = UserIdentityValue::newAnonymous( $target );
 			} else {
 				// The form validated that the user exists on this wiki
-				$targetType = 'user';
-				$userIdentity = $this->userIdentityLookup->getUserIdentityByName( $target );
-				$targetId = $userIdentity ? $userIdentity->getId() : 0;
+				$targetIdentity = $this->userIdentityLookup->getUserIdentityByName( $target )
+					?? new UserIdentityValue( 0, $target );
 			}
 
 			$this->checkUserLogService->addLogEntry(
 				$user,
 				$logType,
-				$targetType,
-				$target,
-				$reason,
-				$targetId
+				$targetIdentity,
+				$reason
 			);
 		}
 	}

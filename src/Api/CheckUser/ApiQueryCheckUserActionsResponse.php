@@ -18,6 +18,7 @@ use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserFactory;
+use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityLookup;
 use MediaWiki\User\UserIdentityValue;
 use MediaWiki\User\UserNameUtils;
@@ -162,20 +163,18 @@ class ApiQueryCheckUserActionsResponse extends ApiQueryCheckUserAbstractResponse
 			} else {
 				$logType = 'ipedits';
 			}
-			$targetType = 'ip';
-			$userId = 0;
+			$target = UserIdentityValue::newAnonymous( $this->target );
 		} else {
 			$logType = 'useredits';
-			$targetType = 'user';
-			$userId = $this->userIdentityLookup->getUserIdentityByName( $this->target )->getId();
+			// validateTargetAndGenerateTargetConditions validated that this user exists so we can assume it's non-null
+			$target = $this->userIdentityLookup->getUserIdentityByName( $this->target );
+			'@phan-var UserIdentity $target';
 		}
 		$this->checkUserLogService->addLogEntry(
 			$this->module->getUser(),
 			$logType,
-			$targetType,
-			$this->target,
-			$this->reason,
-			$userId
+			$target,
+			$this->reason
 		);
 		return $actions;
 	}

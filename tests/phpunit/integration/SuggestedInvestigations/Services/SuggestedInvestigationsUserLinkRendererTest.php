@@ -720,10 +720,8 @@ class SuggestedInvestigationsUserLinkRendererTest extends MediaWikiIntegrationTe
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			'userips',
-			'user',
-			$target->getName(),
-			'test',
-			$target->getId()
+			$target,
+			'test'
 		);
 		DeferredUpdates::doUpdates();
 	}

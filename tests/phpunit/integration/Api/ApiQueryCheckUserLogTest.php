@@ -15,6 +15,7 @@ use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Tests\Api\ApiTestCase;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
+use MediaWiki\User\UserIdentityValue;
 use Wikimedia\TestingAccessWrapper;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
@@ -168,10 +169,8 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 	/** @dataProvider provideExampleLogEntryDataForReasonFilterTest */
 	public function testReasonFilter(
 		$logType,
-		$targetType,
 		$target,
 		$reason,
-		$targetID,
 		$timestamp,
 		$reasonToSearchFor,
 		$shouldSeeEntry
@@ -182,10 +181,8 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			$logType,
-			$targetType,
-			$target,
-			$reason,
-			$targetID
+			new UserIdentityValue( 0, $target ),
+			$reason
 		);
 		DeferredUpdates::doUpdates();
 		$result = $this->doCheckUserLogApiRequest( [
@@ -217,14 +214,14 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 	public static function provideExampleLogEntryDataForReasonFilterTest() {
 		$tests = [];
 		foreach ( self::provideExampleLogEntryData() as $name => $values ) {
-			$tests[$name . ' with matching reason'] = array_merge( $values, [ $values[3], true ] );
+			$tests[$name . ' with matching reason'] = array_merge( $values, [ $values[2], true ] );
 			$tests[$name . ' with non-matching reason'] = array_merge( $values, [ 'Nonexisting reason12345', false ] );
 		}
 		return $tests;
 	}
 
 	/** @dataProvider provideExampleLogEntryData */
-	public function testReturnsCorrectData( $logType, $targetType, $target, $reason, $targetID, $timestamp ) {
+	public function testReturnsCorrectData( $logType, $target, $reason, $timestamp ) {
 		ConvertibleTimestamp::setFakeTime( $timestamp );
 		// Set up by the DB by inserting data.
 		/** @var CheckUserLogService $checkUserLogService */
@@ -232,10 +229,8 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			$logType,
-			$targetType,
-			$target,
-			$reason,
-			$targetID
+			new UserIdentityValue( 0, $target ),
+			$reason
 		);
 		DeferredUpdates::doUpdates();
 		$result = $this->doCheckUserLogApiRequest()[0]['query']['checkuserlog']['entries'];
@@ -255,8 +250,8 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 
 	public static function provideExampleLogEntryData() {
 		return [
-			'IP target' => [ 'ipusers', 'ip', '127.0.0.1', 'testing', 0, '1653047635' ],
-			'User target' => [ 'userips', 'user', 'Testing', '1234 - [[test]]', 0, '1653042345' ],
+			'IP target' => [ 'ipusers', '127.0.0.1', 'testing', '1653047635' ],
+			'User target' => [ 'userips', 'Testing', '1234 - [[test]]', '1653042345' ],
 		];
 	}
 
@@ -267,8 +262,7 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			'ipusers',
-			'ip',
-			'127.0.0.1',
+			UserIdentityValue::newAnonymous( '127.0.0.1' ),
 			'testing',
 			userAgent: $userAgent
 		);
@@ -314,8 +308,7 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 			$checkUserLogService->addLogEntry(
 				$this->getTestSysop()->getUser(),
 				'ipusers',
-				'ip',
-				'127.0.0.1',
+				UserIdentityValue::newAnonymous( '127.0.0.1' ),
 				$reason,
 				userAgent: $loggedUserAgent
 			);
@@ -367,21 +360,17 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 
 	public function testTargetFilterForUser() {
 		$testUser = $this->getTestUser()->getUserIdentity();
-		$target = $testUser->getName();
-		$targetID = $testUser->getId();
 		/** @var CheckUserLogService $checkUserLogService */
 		$checkUserLogService = $this->getServiceContainer()->get( 'CheckUserLogService' );
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			'userips',
-			'user',
-			$target,
-			'test',
-			$targetID
+			$testUser,
+			'test'
 		);
 		DeferredUpdates::doUpdates();
 		$result = $this->doCheckUserLogApiRequest( [
-			'cultarget' => $target,
+			'cultarget' => $testUser->getName(),
 		] )[0]['query']['checkuserlog']['entries'];
 		$this->assertCount(
 			1,
@@ -398,8 +387,7 @@ class ApiQueryCheckUserLogTest extends ApiTestCase {
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			'ipusers',
-			'ip',
-			$target,
+			UserIdentityValue::newAnonymous( $target ),
 			'test'
 		);
 		DeferredUpdates::doUpdates();

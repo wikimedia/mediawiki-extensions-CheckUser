@@ -9,6 +9,7 @@ use MediaWiki\Extension\CheckUser\Api\ApiQueryCheckUser;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLookupUtils;
 use MediaWiki\Language\MessageLocalizer;
+use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityLookup;
 use MediaWiki\User\UserNameUtils;
 use Wikimedia\IPUtils;
@@ -71,13 +72,14 @@ class ApiQueryCheckUserUserIpsResponse extends ApiQueryCheckUserAbstractResponse
 			$resultIPs[] = $data;
 		}
 
+		// validateTargetAndGenerateTargetConditions validated that this user exists so we can assume it's non-null
+		$targetUserIdentity = $this->userIdentityLookup->getUserIdentityByName( $this->target );
+		'@phan-var UserIdentity $targetUserIdentity';
 		$this->checkUserLogService->addLogEntry(
 			$this->module->getUser(),
 			'userips',
-			'user',
-			$this->target,
-			$this->reason,
-			$this->userIdentityLookup->getUserIdentityByName( $this->target )->getId()
+			$targetUserIdentity,
+			$this->reason
 		);
 		return $resultIPs;
 	}

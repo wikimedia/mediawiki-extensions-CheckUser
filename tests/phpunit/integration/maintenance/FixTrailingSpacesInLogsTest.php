@@ -7,6 +7,7 @@ namespace MediaWiki\Extension\CheckUser\Tests\Integration\Maintenance;
 use MediaWiki\Extension\CheckUser\Maintenance\FixTrailingSpacesInLogs;
 use MediaWiki\Extension\CheckUser\Services\CheckUserLogService;
 use MediaWiki\Tests\Maintenance\MaintenanceBaseTestCase;
+use MediaWiki\User\UserIdentityValue;
 use Wikimedia\Rdbms\IExpression;
 use Wikimedia\Rdbms\LikeValue;
 use Wikimedia\TestingAccessWrapper;
@@ -61,15 +62,13 @@ class FixTrailingSpacesInLogsTest extends MaintenanceBaseTestCase {
 			$checkUserLogService->addLogEntry(
 				$this->getTestSysop()->getUser(),
 				'userips',
-				'user',
-				'Testing',
+				new UserIdentityValue( 0, 'Testing' ),
 				'1234 - [[test]]'
 			);
 			$checkUserLogService->addLogEntry(
 				$this->getTestSysop()->getUser(),
 				'useredits',
-				'user',
-				'Testing',
+				new UserIdentityValue( 0, 'Testing' ),
 				'1234 - [[test]]'
 			);
 		}
@@ -83,15 +82,13 @@ class FixTrailingSpacesInLogsTest extends MaintenanceBaseTestCase {
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			'userips',
-			'user',
-			'Test',
+			new UserIdentityValue( 0, 'Test' ),
 			'1234 - [[test]]'
 		);
 		$checkUserLogService->addLogEntry(
 			$this->getTestSysop()->getUser(),
 			'useredits',
-			'user',
-			'Test',
+			new UserIdentityValue( 0, 'Test' ),
 			'1234 - [[test]]'
 		);
 	}

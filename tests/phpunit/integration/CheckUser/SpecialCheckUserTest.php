@@ -776,10 +776,8 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 		$checkUserLogService->addLogEntry(
 			$performer,
 			'userips',
-			'user',
-			self::$usernameTarget->getName(),
-			'Prior check',
-			self::$usernameTarget->getId(),
+			self::$usernameTarget,
+			'Prior check'
 		);
 		$this->runDeferredUpdates();
 
@@ -816,8 +814,7 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 			$checkUserLogService->addLogEntry(
 				$performer,
 				'ipedits',
-				'ip',
-				'1.2.3.4',
+				UserIdentityValue::newAnonymous( '1.2.3.4' ),
 				"Prior check $i"
 			);
 		}
@@ -858,10 +855,8 @@ class SpecialCheckUserTest extends SpecialPageTestBase {
 		$checkUserLogService->addLogEntry(
 			$performer,
 			'userips',
-			'user',
-			self::$usernameTarget->getName(),
-			'Prior check',
-			self::$usernameTarget->getId(),
+			self::$usernameTarget,
+			'Prior check'
 		);
 		$this->runDeferredUpdates();
 

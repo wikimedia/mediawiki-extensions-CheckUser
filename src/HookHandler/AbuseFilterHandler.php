@@ -28,6 +28,7 @@ use MediaWiki\User\TempUser\TempUserConfig;
 use MediaWiki\User\User;
 use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityLookup;
+use MediaWiki\User\UserIdentityValue;
 use TypeError;
 use Wikimedia\IPUtils;
 
@@ -187,21 +188,18 @@ class AbuseFilterHandler implements
 		}
 
 		if ( IPUtils::isIPAddress( $target ) ) {
-			$targetType = 'ip';
-			$targetId = 0;
+			$targetIdentity = UserIdentityValue::newAnonymous( $target );
 		} else {
 			// The target can be an account which does not exist, such as a blocked account creation
-			$targetType = 'user';
-			$targetId = $this->userIdentityLookup->getUserIdentityByName( $target )?->getId() ?? 0;
+			$targetIdentity = $this->userIdentityLookup->getUserIdentityByName( $target )
+				?? new UserIdentityValue( 0, $target );
 		}
 
 		$this->checkUserLogService->addLogEntry(
 			$performer,
 			$logType,
-			$targetType,
-			$target,
+			$targetIdentity,
 			'',
-			$targetId,
 			silenceReplicasOnlyExpectations: true
 		);
 	}

@@ -16,6 +16,7 @@ use MediaWiki\User\UserIdentityValue;
 use MediaWikiIntegrationTestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Wikimedia\Assert\PreconditionException;
 use Wikimedia\Rdbms\DBError;
 use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\IExpression;
@@ -43,10 +44,8 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 
 	public function commonTestAddLogEntry(
 		$logType,
-		$targetType,
-		$target,
+		UserIdentity $target,
 		$reason,
-		$targetID,
 		$assertSelectFieldNames,
 		$assertSelectFieldValues
 	): void {
@@ -54,10 +53,8 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 		$object->addLogEntry(
 			$this->getTestUser( 'checkuser' )->getUser(),
 			$logType,
-			$targetType,
 			$target,
-			$reason,
-			$targetID
+			$reason
 		);
 		DeferredUpdates::doUpdates();
 		$this->newSelectQueryBuilder()
@@ -77,7 +74,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 			UserIdentityValue::newAnonymous( '127.0.0.1' )
 		);
 		$object = $this->setUpObject();
-		$object->addLogEntry( $user, 'ipusers', 'ip', '127.0.0.1', 'test', 0 );
+		$object->addLogEntry( $user, 'ipusers', UserIdentityValue::newAnonymous( '127.0.0.1' ), 'test' );
 		DeferredUpdates::doUpdates();
 		$this->newSelectQueryBuilder()
 			->select( 'cul_actor' )
@@ -96,10 +93,8 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 	) {
 		$this->commonTestAddLogEntry(
 			$logType,
-			'ip',
-			$target,
+			UserIdentityValue::newAnonymous( $target ),
 			$reason,
-			0,
 			[ 'cul_target_id', 'cul_type', 'cul_target_text', 'cul_target_hex', 'cul_range_start', 'cul_range_end' ],
 			array_merge( [ 0 ], $assertSelectFieldValues )
 		);
@@ -124,49 +119,60 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 
 	/** @dataProvider provideAddLogEntryUsers */
 	public function testAddLogEntryUser(
-		$logType,
+		string $logType,
 		UserIdentity $target,
-		$reason,
-		$assertSelectFieldValues
-	) {
+		string $reason,
+		array $assertSelectFieldValues
+	): void {
 		$this->commonTestAddLogEntry(
 			$logType,
-			'user',
-			$target->getName(),
+			$target,
 			$reason,
-			$target->getId(),
 			[ 'cul_target_hex', 'cul_range_start', 'cul_range_end', 'cul_type', 'cul_target_text', 'cul_target_id' ],
 			array_merge( [ '', '', '' ], $assertSelectFieldValues )
 		);
 	}
 
-	public static function provideAddLogEntryUsers() {
+	public static function provideAddLogEntryUsers(): array {
 		return [
-			[
-				'userips', UserIdentityValue::newRegistered( 3, 'Test' ), 'test',
-				[ 'userips', 'Test', 3 ],
+			'Get IPs check for registered user' => [
+				'logType' => 'userips',
+				'target' => UserIdentityValue::newRegistered( 3, 'Test' ),
+				'reason' => 'test',
+				'assertSelectFieldValues' => [ 'userips', 'Test', 3 ],
 			],
-			[
-				'useredits', UserIdentityValue::newRegistered( 10, 'Testing' ), 'test',
-				[ 'useredits', 'Testing', 10 ],
+			'Get actions check for registered user' => [
+				'logType' => 'useredits',
+				'target' => UserIdentityValue::newRegistered( 10, 'Testing' ),
+				'reason' => 'test',
+				'assertSelectFieldValues' => [ 'useredits', 'Testing', 10 ],
 			],
-			[
-				'useredits', UserIdentityValue::newRegistered( 2, 'Testing1234' ), 'test',
-				[ 'useredits', 'Testing1234', 2 ],
+			'Get actions check for user with no ID' => [
+				'logType' => 'useredits',
+				'target' => new UserIdentityValue( 0, 'NonExistentUser' ),
+				'reason' => 'test',
+				'assertSelectFieldValues' => [ 'useredits', 'NonExistentUser', 0 ],
 			],
 		];
+	}
+
+	public function testAddLogEntryForTargetFromAnotherWiki(): void {
+		$this->expectException( PreconditionException::class );
+		$this->setUpObject()->addLogEntry(
+			$this->getTestUser( 'checkuser' )->getUser(),
+			'userips',
+			UserIdentityValue::newRegistered( 3, 'Test', 'otherwiki' ),
+			'test'
+		);
 	}
 
 	/** @dataProvider provideAddLogEntryTimestamp */
 	public function testAddLogEntryTimestamp( $timestamp ) {
 		ConvertibleTimestamp::setFakeTime( $timestamp );
-		$testUser = $this->getTestUser()->getUserIdentity();
 		$this->commonTestAddLogEntry(
 			'ipusers',
-			'user',
-			$testUser->getName(),
+			$this->getTestUser()->getUserIdentity(),
 			'testing',
-			$testUser->getId(),
 			[ 'cul_timestamp' ],
 			[ $this->getDb()->timestamp( $timestamp ) ]
 		);
@@ -182,7 +188,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 	public function testAddLogEntryPerformer() {
 		$object = $this->setUpObject();
 		$testUser = $this->getTestUser( 'checkuser' )->getUser();
-		$object->addLogEntry( $testUser, 'ipusers', 'ip', '127.0.0.1', '', 0 );
+		$object->addLogEntry( $testUser, 'ipusers', UserIdentityValue::newAnonymous( '127.0.0.1' ), '' );
 		DeferredUpdates::doUpdates();
 		$this->newSelectQueryBuilder()
 			->select( 'cul_actor' )
@@ -195,8 +201,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 		$this->setUpObject()->addLogEntry(
 			$this->getTestUser( 'checkuser' )->getUser(),
 			'ipusers',
-			'ip',
-			'127.0.0.1',
+			UserIdentityValue::newAnonymous( '127.0.0.1' ),
 			'',
 			userAgent: $userAgent
 		);
@@ -224,7 +229,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 	public function testAddLogEntryReasonId( $reason, $expectedPlaintextReason ) {
 		$object = $this->setUpObject();
 		$testUser = $this->getTestUser( 'checkuser' )->getUser();
-		$object->addLogEntry( $testUser, 'ipusers', 'ip', '127.0.0.1', $reason, 0 );
+		$object->addLogEntry( $testUser, 'ipusers', UserIdentityValue::newAnonymous( '127.0.0.1' ), $reason );
 		DeferredUpdates::doUpdates();
 		$commentQuery = $this->getServiceContainer()->getCommentStore()->getJoin( 'cul_reason' );
 		$commentQuery['tables'][] = 'cu_log';
@@ -276,8 +281,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 		$this->setUpObject()->addLogEntry(
 			$this->getTestUser( 'checkuser' )->getUser(),
 			'ipusers',
-			'ip',
-			'1.2.3.4',
+			UserIdentityValue::newAnonymous( '1.2.3.4' ),
 			'testing'
 		);
 	}
@@ -314,8 +318,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 		$this->setUpObject()->addLogEntry(
 			$checkuser,
 			'ipusers',
-			'ip',
-			'1.2.3.4',
+			UserIdentityValue::newAnonymous( '1.2.3.4' ),
 			'testing',
 			silenceReplicasOnlyExpectations: true
 		);
@@ -558,7 +561,12 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 		ConvertibleTimestamp::setFakeTime( '20250101000000' );
 		$performer = $this->getTestUser( 'checkuser' )->getUserIdentity();
 		$object = $this->setUpObject();
-		$object->addLogEntry( $performer, 'af-view-protected-var-value', 'user', 'Target', '' );
+		$object->addLogEntry(
+			$performer,
+			'af-view-protected-var-value',
+			new UserIdentityValue( 0, 'Target' ),
+			''
+		);
 		DeferredUpdates::doUpdates();
 
 		$this->assertSame(
@@ -605,7 +613,7 @@ class CheckUserLogServiceTest extends MediaWikiIntegrationTestCase {
 	public function testHasLogEntrySinceForDifferentPerformer(): void {
 		$object = $this->setUpObject();
 		$performer = $this->getTestUser( 'checkuser' )->getUserIdentity();
-		$object->addLogEntry( $performer, 'investigate', 'user', 'Target', '' );
+		$object->addLogEntry( $performer, 'investigate', new UserIdentityValue( 0, 'Target' ), '' );
 		DeferredUpdates::doUpdates();
 
 		$this->assertFalse(

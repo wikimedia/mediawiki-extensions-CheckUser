@@ -12,6 +12,7 @@ use MediaWiki\Extension\CheckUser\Services\CheckUserDataPurger;
 use MediaWiki\Extension\CheckUser\Services\UserAgentClientHintsManager;
 use MediaWiki\Extension\CheckUser\Tests\Integration\HookHandler\RecentChangeSaveHandlerTest;
 use MediaWiki\JobQueue\JobSpecification;
+use MediaWiki\User\UserIdentityValue;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\LockManager\ILockManager;
 use Wikimedia\Rdbms\IConnectionProvider;
@@ -93,7 +94,13 @@ class PruneCheckUserDataJobTest extends MediaWikiIntegrationTestCase {
 		];
 		foreach ( $checks as [ $timestamp, $userAgent ] ) {
 			ConvertibleTimestamp::setFakeTime( $timestamp );
-			$checkUserLogService->addLogEntry( $performer, 'ipusers', 'ip', '127.0.0.1', '', userAgent: $userAgent );
+			$checkUserLogService->addLogEntry(
+				$performer,
+				'ipusers',
+				UserIdentityValue::newAnonymous( '127.0.0.1' ),
+				'',
+				userAgent: $userAgent
+			);
 		}
 		DeferredUpdates::doUpdates();
 
