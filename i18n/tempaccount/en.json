@@ -76,6 +76,7 @@
 	"checkuser-ip-auto-reveal-link-sidebar-on": "IP Auto-reveal (on)",
 	"checkuser-ip-auto-reveal-notification-on": "<strong>IP Auto-reveal is on</strong>",
 	"checkuser-ip-auto-reveal-notification-off": "<strong>IP Auto-reveal is off</strong>",
+	"checkuser-ip-auto-reveal-error-status": "An error occurred. The current status of IP Auto-reveal could not be loaded. Please try again later.",
 	"checkuser-ip-auto-reveal-on-dialog-title": "Turn on IP Auto-reveal",
 	"checkuser-ip-auto-reveal-on-dialog-text": "Turning on this feature will automatically reveal all temporary account IP addresses for a limited time. [https://www.mediawiki.org/wiki/Special:MyLanguage/Trust_and_Safety_Product/Temporary_Accounts/Access_to_IP#Automatically_showing_IPs_for_temporary_accounts Learn more]",
 	"checkuser-ip-auto-reveal-on-dialog-error-enable": "An error occurred. Auto-reveal mode was not enabled. Please try again later.",

@@ -63,9 +63,11 @@ function isExpiryValid( expiry ) {
 /**
  * Get the auto-reveal status from the global preference.
  *
+ * @param {boolean} [rejectOnError=false] Reject the promise if the status could not be
+ *  fetched, instead of resolving it as if the mode is off.
  * @return {Promise}
  */
-function getAutoRevealStatus() {
+function getAutoRevealStatus( rejectOnError ) {
 	const deferred = $.Deferred();
 	if ( mw.config.get( 'wgCheckUserTemporaryAccountAutoRevealAllowed' ) ) {
 		const api = new mw.Api();
@@ -100,7 +102,11 @@ function getAutoRevealStatus() {
 				);
 			}
 		} ).catch( () => {
-			deferred.resolve( false );
+			if ( rejectOnError ) {
+				deferred.reject();
+			} else {
+				deferred.resolve( false );
+			}
 		} );
 	} else {
 		deferred.resolve( false );

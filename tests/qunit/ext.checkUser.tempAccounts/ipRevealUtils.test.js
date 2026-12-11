@@ -165,6 +165,27 @@ QUnit.test( 'Test getAutoRevealStatus with API failure', function ( assert ) {
 	} );
 } );
 
+QUnit.test( 'Test getAutoRevealStatus with API failure when rejectOnError is set', function ( assert ) {
+	mw.config.set( 'wgCheckUserTemporaryAccountAutoRevealAllowed', true );
+	const apiMock = this.sandbox.mock( mw.Api.prototype );
+	apiMock.expects( 'get' )
+		.withArgs( {
+			action: 'query',
+			meta: 'globalpreferences',
+			gprprop: 'preferences'
+		} )
+		.returns( $.Deferred().reject() );
+
+	return ipRevealUtils.getAutoRevealStatus( true ).then(
+		( status ) => {
+			assert.true( false, 'Should not resolve when API request fails, but got ' + status );
+		},
+		() => {
+			assert.true( true, 'Should reject when API request fails' );
+		}
+	);
+} );
+
 QUnit.test( 'Test setAutoRevealStatus (enable)', function ( assert ) {
 	mw.config.set( 'wgCheckUserAutoRevealMaximumExpiry', 86400 );
 	const relativeExpiry = 3600;

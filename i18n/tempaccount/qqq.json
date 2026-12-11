@@ -113,6 +113,7 @@
 	"checkuser-ip-auto-reveal-link-sidebar-on": "Link text used for sidebar tool for managing IP auto-reveal mode when the mode is switched on.",
 	"checkuser-ip-auto-reveal-notification-on": "Text for a notification when IP auto-reveal mode is switched on",
 	"checkuser-ip-auto-reveal-notification-off": "Text for a notification when IP auto-reveal mode is switched off",
+	"checkuser-ip-auto-reveal-error-status": "Error notification shown when the sidebar tool for managing IP auto-reveal mode is clicked, but an API error occurs when fetching whether the mode is currently switched on. In this case neither the dialog to switch on the mode nor the dialog to switch it off is shown.",
 	"checkuser-ip-auto-reveal-on-dialog-title": "Title for the dialog that appears when switching on IP auto-reveal",
 	"checkuser-ip-auto-reveal-on-dialog-text": "Text for the dialog that appears when switching on IP auto-reveal",
 	"checkuser-ip-auto-reveal-on-dialog-error-enable": "Error shown in the dialog that appears when switching on IP auto-reveal if an API error occurs when attempting to enable the mode. The opposite of {{msg-mw|Checkuser-ip-auto-reveal-off-dialog-error-disable}}.",

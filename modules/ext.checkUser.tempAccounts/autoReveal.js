@@ -27,7 +27,7 @@ module.exports = function ( documentRoot ) {
 		( event ) => {
 			event.preventDefault();
 			mw.loader.using( [ 'vue', '@wikimedia/codex' ] ).then( () => {
-				getAutoRevealStatus().then( ( expiry ) => {
+				getAutoRevealStatus( true ).then( ( expiry ) => {
 					$( 'body' ).append(
 						$( '<div>' ).attr( { id: 'checkuser-ip-auto-reveal' } )
 					);
@@ -42,6 +42,11 @@ module.exports = function ( documentRoot ) {
 						expiryTimestamp: Number( expiry ),
 						toolLink: $toolLink
 					} ).mount( '#checkuser-ip-auto-reveal' );
+				}, () => {
+					// Without the current status, neither dialog can be shown correctly
+					mw.notify( mw.message( 'checkuser-ip-auto-reveal-error-status' ), {
+						type: 'error'
+					} );
 				} );
 			} );
 		} );
