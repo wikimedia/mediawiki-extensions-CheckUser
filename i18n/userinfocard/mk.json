@@ -23,6 +23,8 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|Членува од}}: $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Се зачленил|Се зачленила}}: во или пред 2005 г.",
 	"checkuser-userinfocard-active-wikis-label": "Активни викија",
+	"checkuser-userinfocard-active-wikis-showmore": "Прикажи +$1 {{PLURAL:$1|вики|викија}}",
+	"checkuser-userinfocard-active-wikis-showless": "Скриј {{PLURAL:$1|го последното вики|ги последните $1 викија}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Активни блокови на сите викија: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Активни блокови од сите викија: $1 ($2 на ова вики)",
 	"checkuser-userinfocard-past-blocks": "Минати блокови: $1",

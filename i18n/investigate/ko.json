@@ -109,5 +109,6 @@
 	"checkuser-investigate-compare-table-header-username": "사용자 이름",
 	"checkuser-investigate-compare-table-header-activity": "날짜 범위",
 	"checkuser-investigate-compare-table-header-ip": "IP",
-	"checkuser-investigate-compare-table-header-useragent": "사용자 에이전트"
+	"checkuser-investigate-compare-table-header-useragent": "사용자 에이전트",
+	"checkuser-investigate-compare-table-header-clienthints": "클라이언트 힌트"
 }
