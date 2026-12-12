@@ -25,8 +25,10 @@ const buildUserElement = require( './buildUserElement.js' );
  *        }>} data The result of generateData
  * @param {boolean} showCounts Whether to show the number of times each IP and
  *    User-Agent is used for a particular user.
+ * @param {boolean} [showBlockLink=false] Whether to show a link to Special:Block
+ *    next to each user.
  */
-function createTable( data, showCounts ) {
+function createTable( data, showCounts, showBlockLink ) {
 	const tbl = document.getElementsByClassName( 'mw-checkuser-helper-table' ).item( 0 );
 	if ( !tbl ) {
 		return;
@@ -38,6 +40,10 @@ function createTable( data, showCounts ) {
 
 		let td = tr.insertCell();
 		td.appendChild( buildUserElement( user, userData ) );
+		// No block link for hidden usernames, as the real target is not known.
+		if ( showBlockLink && userData.linkUserPage ) {
+			td.appendChild( buildBlockLink( user ) );
+		}
 
 		const ips = document.createElement( 'ul' );
 		ips.className = 'mw-checkuser-helper-ips';
@@ -120,6 +126,22 @@ function createTable( data, showCounts ) {
 		td.appendChild( clientHints );
 	}
 	mw.hook( 'wikipage.content' ).fire( $( '.mw-checkuser-helper-table' ) );
+}
+
+/**
+ * @param {string} user
+ * @return {HTMLSpanElement}
+ */
+function buildBlockLink( user ) {
+	const blockLink = document.createElement( 'a' );
+	blockLink.setAttribute( 'href', mw.util.getUrl( 'Special:Block/' + user ) );
+	blockLink.textContent = mw.message( 'blocklink' ).text();
+
+	const wrapper = document.createElement( 'span' );
+	wrapper.className = 'mw-checkuser-helper-block-link';
+	wrapper.append( ' ', mw.message( 'parentheses-start' ).text(), blockLink,
+		mw.message( 'parentheses-end' ).text() );
+	return wrapper;
 }
 
 module.exports = createTable;
