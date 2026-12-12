@@ -39,6 +39,8 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 	private static UserIdentity $firstTestUser;
 	private static UserIdentity $secondTestUser;
 	private static UserIdentity $testSuppressor;
+	private static UserIdentity $testCheckUserWithHideUser;
+	private static UserIdentity $hiddenUser;
 
 	protected function newSpecialPage(): SpecialCheckUserLog {
 		/** @var SpecialCheckUserLog */
@@ -106,10 +108,13 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 	/**
 	 * Gets a test user with the checkuser group and also assigns that user as the user for the main context.
 	 *
+	 * @param bool $canSeeHiddenUsers Whether the user should also have the hideuser right
 	 * @return User
 	 */
-	private function getTestCheckUser(): User {
-		$testCheckUser = $this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$testCheckUser );
+	private function getTestCheckUser( bool $canSeeHiddenUsers = false ): User {
+		$testCheckUser = $this->getServiceContainer()->getUserFactory()->newFromUserIdentity(
+			$canSeeHiddenUsers ? self::$testCheckUserWithHideUser : self::$testCheckUser
+		);
 		RequestContext::getMain()->setUser( $testCheckUser );
 		return $testCheckUser;
 	}
@@ -172,7 +177,7 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		[ $html ] = $this->executeSpecialPage( '', $request, null, $this->getTestCheckUser(), true );
 		// Verify that logs only performed on the $firstTestUser are shown and performed by $testCheckUser
 		foreach ( range( 0, 6 ) as $i ) {
-			if ( in_array( $i, [ 2, 0 ] ) ) {
+			if ( $i === 0 ) {
 				$this->assertStringContainsString( "Check $i", $html );
 			} else {
 				$this->assertStringNotContainsString( "Check $i", $html );
@@ -413,11 +418,114 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		$this->assertCount( 3, $shownLogIds, 'No check should be shown twice' );
 	}
 
+	/** @dataProvider provideLoadSpecialPageWithDateFilter */
+	public function testLoadSpecialPageWithDateFilter(
+		string $start,
+		string $end,
+		bool $expectsChecksFromMay,
+		bool $expectsChecksFromJune
+	): void {
+		$request = new FauxRequest( [ 'start' => $start, 'end' => $end ] );
+		[ $html ] = $this->executeSpecialPage( '', $request, null, $this->getTestCheckUser() );
+
+		if ( $expectsChecksFromMay ) {
+			$this->assertStringContainsString( 'Check 0', $html );
+		} else {
+			$this->assertStringNotContainsString( 'Check 0', $html );
+		}
+		if ( $expectsChecksFromJune ) {
+			$this->assertStringContainsString( 'Same second', $html );
+		} else {
+			$this->assertStringNotContainsString( 'Same second', $html );
+		}
+	}
+
+	public static function provideLoadSpecialPageWithDateFilter(): array {
+		return [
+			'Start date after the checks in May' => [
+				'start' => '2024-05-05',
+				'end' => '',
+				'expectsChecksFromMay' => false,
+				'expectsChecksFromJune' => true,
+			],
+			'End date before the checks in June' => [
+				'start' => '',
+				'end' => '2024-05-04',
+				'expectsChecksFromMay' => true,
+				'expectsChecksFromJune' => false,
+			],
+			'Start and end date on the day of the checks in June' => [
+				'start' => '2024-06-01',
+				'end' => '2024-06-01',
+				'expectsChecksFromMay' => false,
+				'expectsChecksFromJune' => true,
+			],
+		];
+	}
+
+	public function testLoadSpecialPageWithReasonThatHasNoPlaintext(): void {
+		// The reason "*" is formatted to an empty string, so it should not filter the results
+		$request = new FauxRequest( [ 'cuReasonSearch' => '*' ] );
+		[ $html ] = $this->executeSpecialPage( '', $request, null, $this->getTestCheckUser() );
+
+		foreach ( range( 0, 6 ) as $i ) {
+			$this->assertStringContainsString( "Check $i", $html );
+		}
+	}
+
+	/** @dataProvider provideLogEntryWithHiddenUser */
+	public function testLogEntryWithHiddenUser( string $reason, bool $canSeeHiddenUsers ): void {
+		$request = new FauxRequest( [ 'cuReasonSearch' => $reason ] );
+		[ $html ] = $this->executeSpecialPage( '', $request, null, $this->getTestCheckUser( $canSeeHiddenUsers ) );
+
+		$logEntry = $this->assertSelectorMatchesOneElementInNode(
+			DOMUtils::parseHTML( $html ),
+			'li[data-mw-culogid]'
+		);
+		$hiddenUserElement = $this->assertSelectorMatchesOneElementInNode( $logEntry, '.history-deleted' );
+		$hiddenUserName = self::$hiddenUser->getName();
+		if ( $canSeeHiddenUsers ) {
+			$this->assertSame(
+				$hiddenUserName,
+				$hiddenUserElement->textContent,
+				'Hidden user should be shown to users with the hideuser right'
+			);
+		} else {
+			$this->assertSame( '(rev-deleted-user)', $hiddenUserElement->textContent );
+			$this->assertStringNotContainsString(
+				$hiddenUserName,
+				DOMCompat::getOuterHTML( $logEntry ),
+				'Hidden user should not be shown to users without the hideuser right'
+			);
+		}
+	}
+
+	public static function provideLogEntryWithHiddenUser(): array {
+		return [
+			'Hidden performer when the viewer cannot see hidden users' => [
+				'reason' => 'Check by hidden user',
+				'canSeeHiddenUsers' => false,
+			],
+			'Hidden performer when the viewer can see hidden users' => [
+				'reason' => 'Check by hidden user',
+				'canSeeHiddenUsers' => true,
+			],
+			'Hidden target when the viewer cannot see hidden users' => [
+				'reason' => 'Check on hidden user',
+				'canSeeHiddenUsers' => false,
+			],
+			'Hidden target when the viewer can see hidden users' => [
+				'reason' => 'Check on hidden user',
+				'canSeeHiddenUsers' => true,
+			],
+		];
+	}
+
 	public function addDBDataOnce() {
 		// Create two test users that will be referenced in the tests. These are constructed here to avoid creating the
 		// users on each test.
 		$firstTestUser = ( new TestUser( 'CheckUserLogTestUser1' ) )->getUserIdentity();
-		$secondTestUser = ( new TestUser( 'CheckUserLogTestUser1' ) )->getUserIdentity();
+		$secondTestUser = ( new TestUser( 'CheckUserLogTestUser2' ) )->getUserIdentity();
 		// Store some testing users for the tests to use to avoid them needing to call ::getTestUser and then
 		// potentially causing the users table to be truncated.
 		self::$testCheckUser = $this->getTestUser( [ 'checkuser', 'sysop' ] )->getUserIdentity();
@@ -425,6 +533,8 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		self::$firstTestUser = $firstTestUser;
 		self::$secondTestUser = $secondTestUser;
 		self::$testSuppressor = $this->getTestUser( [ 'suppress', 'sysop' ] )->getUserIdentity();
+		self::$testCheckUserWithHideUser = $this->getTestUser( [ 'checkuser', 'suppress' ] )->getUserIdentity();
+		self::$hiddenUser = ( new TestUser( 'CheckUserLogHiddenUser' ) )->getUserIdentity();
 		// Actually block the blocked checkuser user
 		$blockStatus = $this->getServiceContainer()->getBlockUserFactory()
 			->newBlockUser(
@@ -434,6 +544,15 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				'block to test user cannot view log if blocked',
 			)->placeBlock();
 		$this->assertStatusGood( $blockStatus );
+		$hideUserBlockStatus = $this->getServiceContainer()->getBlockUserFactory()
+			->newBlockUser(
+				self::$hiddenUser,
+				$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$testSuppressor ),
+				'infinity',
+				'block to test that the user is hidden in the log',
+				[ 'isHideUser' => true ]
+			)->placeBlock();
+		$this->assertStatusGood( $hideUserBlockStatus );
 		// Create a few testing cu_log entries using the CheckUserLogService
 		/** @var CheckUserLogService $checkUserLogService */
 		$checkUserLogService = $this->getServiceContainer()->get( 'CheckUserLogService' );
@@ -482,6 +601,21 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				'timestamp' => '20240504030207',
 				'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0',
 			],
+			// Checks for ::testLogEntryWithHiddenUser
+			[
+				'target' => UserIdentityValue::newAnonymous( '127.0.5.3' ),
+				'initiator' => self::$hiddenUser,
+				'logType' => 'ipusers',
+				'timestamp' => '20240701000000',
+				'reason' => 'Check by hidden user',
+			],
+			[
+				'target' => self::$hiddenUser,
+				'initiator' => self::$testCheckUser,
+				'logType' => 'userips',
+				'timestamp' => '20240701000000',
+				'reason' => 'Check on hidden user',
+			],
 		];
 		foreach ( $logEntryData as $i => $data ) {
 			ConvertibleTimestamp::setFakeTime( $data['timestamp'] );
@@ -489,7 +623,7 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 				$data['initiator'],
 				$data['logType'],
 				$data['target'],
-				"Check $i",
+				$data['reason'] ?? "Check $i",
 				userAgent: $data['userAgent'] ?? null
 			);
 		}
