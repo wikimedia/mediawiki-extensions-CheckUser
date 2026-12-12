@@ -21,6 +21,7 @@ const SOURCE_ACTION = 'action',
  * @return {void}
  */
 function replaceButton( $element, ip, success, source ) {
+	const wikiUrl = $element.data( 'wikiUrl' );
 	const $span = $( '<span>' )
 		.addClass( 'ext-checkuser-tempaccount-reveal-ip' );
 
@@ -34,7 +35,7 @@ function replaceButton( $element, ip, success, source ) {
 		);
 	} else if ( ip ) {
 		const $link = $( '<a>' )
-			.attr( 'href', mw.util.getUrl( 'Special:IPContributions/' + ip ) )
+			.attr( 'href', getIPContributionsUrl( ip, wikiUrl ) )
 			.addClass( 'ext-checkuser-tempaccount-reveal-ip-anchor' )
 			.text( ip );
 		if ( source ) {
@@ -47,7 +48,7 @@ function replaceButton( $element, ip, success, source ) {
 		$span.append( $link );
 		if ( mw.util.isIPv6Address( ip ) ) {
 			const $link64 = $( '<a>' )
-				.attr( 'href', mw.util.getUrl( 'Special:IPContributions/' + ip + '/64' ) )
+				.attr( 'href', getIPContributionsUrl( ip + '/64', wikiUrl ) )
 				.addClass( 'ext-checkuser-tempaccount-reveal-ip64-anchor' )
 				.text( '/64' );
 			$span.append(
@@ -61,6 +62,23 @@ function replaceButton( $element, ip, success, source ) {
 			$span.text( mw.msg( 'checkuser-tempaccount-reveal-ip-missing' ) )
 		);
 	}
+}
+
+/**
+ * Get the URL of Special:IPContributions for an IP address or range, on the wiki
+ * that the revealed IP came from.
+ *
+ * @param {string} target IP address or range
+ * @param {string|undefined} wikiUrl The URL pattern for an external wiki in the format
+ *  returned by PHP's Site::getPath, or undefined for the local wiki
+ * @return {string}
+ */
+function getIPContributionsUrl( target, wikiUrl ) {
+	const title = 'Special:IPContributions/' + target;
+	if ( !wikiUrl ) {
+		return mw.util.getUrl( title );
+	}
+	return wikiUrl.replace( '$1', 'index.php' ) + '?title=' + mw.util.wikiUrlencode( title );
 }
 
 /**
@@ -913,6 +931,7 @@ module.exports = {
 	makeButton: makeButton,
 	addIpRevealButtons: addIpRevealButtons,
 	replaceButton: replaceButton,
+	getIPContributionsUrl: getIPContributionsUrl,
 	enableMultiReveal: enableMultiReveal,
 	enableAutoReveal: enableAutoReveal,
 	disableAutoReveal: disableAutoReveal,
