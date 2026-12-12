@@ -498,6 +498,41 @@ QUnit.test( 'Test makeButton creates expected button for external temporary user
 	);
 } );
 
+QUnit.test( 'Test getIPContributionsUrl', ( assert ) => {
+	assert.strictEqual(
+		ipReveal.getIPContributionsUrl( '127.0.0.1' ),
+		mw.util.getUrl( 'Special:IPContributions/127.0.0.1' ),
+		'Local wiki uses the local Special:IPContributions'
+	);
+	assert.strictEqual(
+		ipReveal.getIPContributionsUrl( '127.0.0.1', 'https://test.example/w/$1' ),
+		'https://test.example/w/index.php?title=Special:IPContributions/127.0.0.1',
+		'External wiki uses Special:IPContributions on that wiki'
+	);
+	assert.strictEqual(
+		ipReveal.getIPContributionsUrl( '2001:db8::1/64', 'https://test.example/w/$1' ),
+		'https://test.example/w/index.php?title=Special:IPContributions/2001:db8::1/64',
+		'External wiki link for an IPv6 /64 range'
+	);
+} );
+
+QUnit.test( 'Test replaceButton links the IP to the wiki of the button', ( assert ) => {
+	const [ $button ] = ipReveal.makeButton(
+		tempName1, { targetId: 1, allIds: [ 1 ] }, {}, {}, 'https://test.example/w/$1'
+	);
+	// eslint-disable-next-line no-jquery/no-global-selector
+	$( '#qunit-fixture' ).append( $button );
+
+	ipReveal.replaceButton( $button, '127.0.0.1', true );
+
+	assert.strictEqual(
+		// eslint-disable-next-line no-jquery/no-global-selector
+		$( '#qunit-fixture .ext-checkuser-tempaccount-reveal-ip-anchor' ).attr( 'href' ),
+		'https://test.example/w/index.php?title=Special:IPContributions/127.0.0.1',
+		'IP links to Special:IPContributions on the external wiki'
+	);
+} );
+
 function performMakeButtonRequestTest(
 	assert,
 	responseCode,
