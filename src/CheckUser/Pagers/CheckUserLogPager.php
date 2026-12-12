@@ -16,6 +16,7 @@ use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\User\ActorStore;
 use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentityValue;
+use stdClass;
 use Wikimedia\IPUtils;
 use Wikimedia\Rdbms\IResultWrapper;
 
@@ -164,36 +165,7 @@ class CheckUserLogPager extends RangeChronologicalPager {
 			$userName = $row->actor_name;
 		}
 
-		$targetHidden = $this->userFactory->newFromUserIdentity(
-			new UserIdentityValue( (int)$row->cul_target_id, $row->cul_target_text )
-		)->isHidden();
-		if ( $targetHidden && !$this->getAuthority()->isAllowed( 'hideuser' ) ) {
-			// Target of the check is hidden and the logged in user does not have
-			//  right to see hidden users.
-			$target = Html::element(
-				'span',
-				[ 'class' => 'history-deleted' ],
-				$this->msg( 'rev-deleted-user' )->text()
-			);
-
-			// targetName is used for GENDER, force it to the default gender
-			$targetName = '<HIDDEN>';
-		} else {
-			$target = Linker::userLink( $row->cul_target_id, $row->cul_target_text );
-			if ( $targetHidden ) {
-				// Target is hidden, but current user has rights to see it.
-				// Mark the username has hidden by wrapping it in a history-deleted span.
-				$target = Html::rawElement(
-					'span',
-					[ 'class' => 'history-deleted' ],
-					$target
-				);
-			}
-			$target .= Linker::userToolLinks( $row->cul_target_id, trim( $row->cul_target_text ) );
-
-			// Plain target name for GENDER
-			$targetName = $row->cul_target_text;
-		}
+		[ $target, $targetName ] = $this->getTargetHtmlAndName( $row );
 
 		$lang = $this->getLanguage();
 		$contextUser = $this->getUser();
@@ -206,13 +178,13 @@ class CheckUserLogPager extends RangeChronologicalPager {
 		// * checkuser-log-entry-useractions
 		// * checkuser-log-entry-investigate
 		// * checkuser-log-entry-af-view-protected-var-value
-		$cul_type = match ( $row->cul_type ) {
+		$logType = match ( $row->cul_type ) {
 			'ipedits' => 'ipactions',
 			'ipedits-xff' => 'ipactions-xff',
 			'useredits' => 'useractions',
 			default => $row->cul_type,
 		};
-		$rowContent = $this->msg( 'checkuser-log-entry-' . $cul_type )
+		$rowContent = $this->msg( 'checkuser-log-entry-' . $logType )
 			->rawParams(
 				$user,
 				$target,
@@ -244,6 +216,47 @@ class CheckUserLogPager extends RangeChronologicalPager {
 			'data-mw-culogid' => $row->cul_id,
 		];
 		return Html::rawElement( 'li', $attribs, $rowContent ) . "\n";
+	}
+
+	/**
+	 * Returns the HTML for the target of the check in the given cu_log row, along with
+	 * the plain target name for use with GENDER.
+	 *
+	 * @return string[] The HTML and the plain target name
+	 */
+	private function getTargetHtmlAndName( stdClass $row ): array {
+		$targetHidden = $this->userFactory->newFromUserIdentity(
+			new UserIdentityValue( (int)$row->cul_target_id, $row->cul_target_text )
+		)->isHidden();
+		if ( $targetHidden && !$this->getAuthority()->isAllowed( 'hideuser' ) ) {
+			// Target of the check is hidden and the logged in user does not have
+			//  right to see hidden users.
+			$target = Html::element(
+				'span',
+				[ 'class' => 'history-deleted' ],
+				$this->msg( 'rev-deleted-user' )->text()
+			);
+
+			// targetName is used for GENDER, force it to the default gender
+			$targetName = '<HIDDEN>';
+		} else {
+			$target = Linker::userLink( $row->cul_target_id, $row->cul_target_text );
+			if ( $targetHidden ) {
+				// Target is hidden, but current user has rights to see it.
+				// Mark the username has hidden by wrapping it in a history-deleted span.
+				$target = Html::rawElement(
+					'span',
+					[ 'class' => 'history-deleted' ],
+					$target
+				);
+			}
+			$target .= Linker::userToolLinks( $row->cul_target_id, trim( $row->cul_target_text ) );
+
+			// Plain target name for GENDER
+			$targetName = $row->cul_target_text;
+		}
+
+		return [ $target, $targetName ];
 	}
 
 	/**
