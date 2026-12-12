@@ -45,9 +45,13 @@ function init() {
  * it in the summary table. Called by the init function.
  */
 function generateAndDisplayData() {
-	const showCounts = $( '.mw-checkuser-get-actions-results' ).length !== 0;
-	generateData().then( ( data ) => {
-		createTable( data, showCounts );
+	const isGetActions = $( '.mw-checkuser-get-actions-results' ).length !== 0;
+	const showCounts = isGetActions;
+	const canBlock = isGetActions ?
+		mw.user.getRights().then( ( rights ) => rights.includes( 'block' ) ) :
+		Promise.resolve( false );
+	Promise.all( [ generateData(), canBlock ] ).then( ( [ data, showBlockLink ] ) => {
+		createTable( data, showCounts, showBlockLink );
 		addCopyElement( createTableText( data, showCounts ) );
 	} );
 }

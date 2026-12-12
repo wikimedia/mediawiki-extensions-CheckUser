@@ -19,7 +19,7 @@ QUnit.test( 'Test that createTable makes the expected table', ( assert ) => {
 		const node = document.createElement( 'table' );
 		node.className = 'mw-checkuser-helper-table';
 		$qunitFixture.html( node );
-		createTable( caseItem.data, caseItem.showCounts );
+		createTable( caseItem.data, caseItem.showCounts, caseItem.showBlockLink );
 		let $actualHtmlElement = $( node );
 		if ( $actualHtmlElement.find( 'tbody' ).length ) {
 			$actualHtmlElement = $actualHtmlElement.find( 'tbody' );
