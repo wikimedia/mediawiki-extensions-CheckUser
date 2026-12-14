@@ -5,9 +5,27 @@
 			"Yupik"
 		]
 	},
+	"checkuser-temporary-accounts-onboarding-dialog-skip-all": "Njuškii puoh paijeel",
+	"checkuser-temporary-accounts-onboarding-dialog-stepper-label": "$1 / $2",
+	"checkuser-temporary-accounts-onboarding-dialog-previous-label": "Oovdeb",
+	"checkuser-temporary-accounts-onboarding-dialog-next-label": "Čuávuvâš",
 	"checkuser-temporary-accounts-onboarding-dialog-close-label": "Toopâ",
 	"checkuser-temporary-accounts-onboarding-dialog-save-preference": "Vuorkkii asâttâsâid",
+	"checkuser-temporary-accounts-onboarding-dialog-save-global-preference": "Vuorkkii systeemvijđosâš asâttâsâid",
+	"checkuser-ip-contributions": "Uusâ taan IP-čujottâsâst rahtum hammiimijd",
+	"checkuser-ip-contributions-tab-label-contributions": "Hammiimeh",
+	"checkuser-ip-contributions-tab-label-archive-contributions": "Sikkum hammiimeh",
+	"checkuser-ip-contributions-search-form-wrapper": "Uusâ taan IP-čujottâsâst rahtum hammiimijd",
+	"checkuser-ip-contributions-results-title": "Koskâpuddâsâš kevttei hammiimeh IP-čujottâsâst $1",
+	"checkuser-ip-contributions-deleted-contributions-link": "kevttee sikkum hammiimeh",
+	"checkuser-ip-contributions-contributions-link": "hammiimeh",
+	"checkuser-ip-contributions-special-ip-contributions-button": "Koskâpuddâsâš kevttei hammiimeh taan IP-čujottâsâst",
+	"checkuser-ip-contributions-special-ip-contributions-button-mobile": "Koskâpuddâsâš kevttei hammiimeh taan IP-čujottâsâst",
 	"checkuser-ip-auto-reveal-link-sidebar": "IP automaatlâš čäittim",
 	"checkuser-ip-auto-reveal-on-dialog-default-action": "Jooskâ",
-	"checkuser-tempaccount-reveal-ip-button-label": "Čääiti IP"
+	"checkuser-tempaccount-reveal-ip-button-label": "Čääiti IP",
+	"checkuser-tempaccount-reveal-ip-error": "feilâ",
+	"checkuser-tempaccount-specialblock-ip-target": "Čääiti [[Special:IPContributions/$1|koskâpuddâsâš kevtteetubdâlduv hammiimijd taan IP-čujottâsâst]].",
+	"checkuser-contributions-temporary-accounts-on-ip": "Koskâpuddâsâš kevtteetubdâlduvah taan IP-čujottâsâst: $1",
+	"checkuser-contributions-temporary-accounts-related-list-toggle-hide": "Čievâ"
 }

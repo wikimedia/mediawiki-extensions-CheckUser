@@ -100,6 +100,8 @@
 	"checkuser-suggestedinvestigations-action-investigate": "Benutzer untersuchen",
 	"checkuser-suggestedinvestigations-action-investigate-disabled": "Kann nur {{PLURAL:$1|ein Konto|bis zu $1}} Konten untersuchen",
 	"checkuser-suggestedinvestigations-action-multilock": "Geschlossene Konten",
+	"checkuser-suggestedinvestigations-action-block": "Konten sperren",
+	"checkuser-suggestedinvestigations-action-block-disabled": "Es  {{PLURAL:$1|kann maximal $1 Konto|können maximal $1 Konten}} gleichzeitig gesperrt werden.",
 	"checkuser-suggestedinvestigations-action-change-status": "Status ändern",
 	"checkuser-suggestedinvestigations-change-status-dialog-close-label": "Schließen",
 	"checkuser-suggestedinvestigations-change-status-dialog-cancel-btn": "Abbrechen",

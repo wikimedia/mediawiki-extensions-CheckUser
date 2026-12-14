@@ -137,6 +137,8 @@
 	"checkuser-suggestedinvestigations-action-investigate": "调查用户",
 	"checkuser-suggestedinvestigations-action-investigate-disabled": "最多只能调查$1{{PLURAL:$1|个账号}}",
 	"checkuser-suggestedinvestigations-action-multilock": "锁定账号",
+	"checkuser-suggestedinvestigations-action-block": "封禁账号",
+	"checkuser-suggestedinvestigations-action-block-disabled": "一次最多只能封禁$1个{{PLURAL:$1|账号}}",
 	"checkuser-suggestedinvestigations-action-change-status": "更改状态",
 	"checkuser-suggestedinvestigations-change-status-dialog-close-label": "关闭",
 	"checkuser-suggestedinvestigations-change-status-dialog-cancel-btn": "取消",

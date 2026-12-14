@@ -14,5 +14,7 @@
 	"checkuser-suggestedinvestigations-date-created": "Ustvarjeno: $1",
 	"checkuser-suggestedinvestigations-filter-dialog-edits-only-filter": "Urejanja",
 	"checkuser-suggestedinvestigations-user-showless": "Skrij {{PLURAL:$1|zadnji $1 račun|zadnja $1 računa|zadnje $3 račune|zadnjih $3 računov}}",
+	"checkuser-suggestedinvestigations-action-block": "Blokiraj račune",
+	"checkuser-suggestedinvestigations-action-block-disabled": "Hkrati lahko blokirate največ $1 {{PLURAL:$1| račun|račune}}",
 	"checkuser-suggestedinvestigations-change-status-dialog-text": "Izberite novo stanje za to preiskavo"
 }
