@@ -16,10 +16,10 @@ class TokenManager {
 	private const SIGNING_ALGO = 'HS256';
 
 	/** Audience of tokens minted and accepted by {@link SpecialInvestigate} */
-	public const string AUDIENCE_INVESTIGATE = 'investigate';
+	public const AUDIENCE_INVESTIGATE = 'investigate';
 
 	/** Audience of tokens minted and accepted by {@link SpecialCheckUser} */
-	public const string AUDIENCE_CHECKUSER = 'checkuser';
+	public const AUDIENCE_CHECKUSER = 'checkuser';
 
 	/** @var string|null */
 	private $cipherMethod;
