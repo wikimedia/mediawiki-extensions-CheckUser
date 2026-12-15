@@ -17,7 +17,7 @@ use MediaWiki\Page\PageReferenceValue;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use MediaWiki\Title\Title;
-use MediaWiki\User\User;
+use MediaWiki\User\UserIdentity;
 use Wikimedia\IPUtils;
 use Wikimedia\Parsoid\Core\DOMCompat;
 use Wikimedia\Parsoid\Ext\DOMUtils;
@@ -32,10 +32,10 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 
 	use CheckUserTempUserTestTrait;
 
-	private static User $disallowedUser;
-	private static User $checkuser;
-	private static User $sysop;
-	private static User $checkuserAndSysop;
+	private static UserIdentity $disallowedUser;
+	private static UserIdentity $checkuser;
+	private static UserIdentity $sysop;
+	private static UserIdentity $checkuserAndSysop;
 
 	protected function newSpecialPage() {
 		return $this->getServiceContainer()->getSpecialPageFactory()->getPage( 'IPContributions' );
@@ -60,10 +60,11 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 		// The users must be created now because the actor table will
 		// be altered when the edits are made, and added to the list
 		// of tables that can't be altered again in $dbDataOnceTables.
-		self::$disallowedUser = static::getTestUser()->getUser();
-		self::$checkuser = static::getTestUser( [ 'checkuser' ] )->getUser();
-		self::$sysop = static::getTestSysop()->getUser();
-		self::$checkuserAndSysop = static::getTestUser( [ 'checkuser', 'sysop' ] )->getUser();
+		self::$disallowedUser = static::getTestUser()->getUserIdentity();
+		self::$checkuser = static::getTestUser( [ 'checkuser' ] )->getUserIdentity();
+		$sysopTestUser = static::getTestSysop();
+		self::$sysop = $sysopTestUser->getUserIdentity();
+		self::$checkuserAndSysop = static::getTestUser( [ 'checkuser', 'sysop' ] )->getUserIdentity();
 
 		$temp1 = $this->getServiceContainer()
 			->getTempUserCreator()
@@ -79,7 +80,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'Test Content 1',
 			'test',
 			NS_MAIN,
-			self::$sysop
+			$sysopTestUser->getAuthority()
 		);
 		$this->editPage(
 			'Test page',
@@ -122,11 +123,12 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 	 * @dataProvider provideTargets
 	 */
 	public function testExecuteTarget( $target, $expectedCount ) {
+		$checkuserUser = $this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser );
 		[ $html ] = $this->executeSpecialPage(
 			$target,
 			null,
 			null,
-			self::$checkuser
+			$checkuserUser
 		);
 
 		// Target field should be populated
@@ -146,7 +148,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 					->where( [
 						'log_type' => TemporaryAccountLogger::LOG_TYPE,
 						'log_action' => TemporaryAccountLogger::ACTION_VIEW_TEMPORARY_ACCOUNTS_ON_IP,
-						'log_actor' => self::$checkuser->getActorId(),
+						'log_actor' => $checkuserUser->getActorId(),
 						'log_namespace' => NS_USER,
 						'log_title' => IPUtils::prettifyIP( IPUtils::sanitizeRange( $target ) ),
 					] )
@@ -175,7 +177,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'127.0.0.1',
 			null,
 			null,
-			self::$checkuser
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser )
 		);
 	}
 
@@ -189,7 +191,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'127.0.0.1/1',
 			null,
 			null,
-			self::$checkuser
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser )
 		);
 
 		$this->assertStringNotContainsString( 'mw-pager-body', $html );
@@ -199,14 +201,18 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 	public function testExecuteNotIP() {
 		// Block our test user so that normally a block log extract would be shown on the special page
 		$this->getServiceContainer()->getBlockUserFactory()
-			->newBlockUser( self::$disallowedUser->getName(), self::$sysop, 'indefinite' )
+			->newBlockUser(
+				self::$disallowedUser->getName(),
+				$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$sysop ),
+				'indefinite'
+			)
 			->placeBlock();
 
 		[ $html ] = $this->executeSpecialPage(
 			self::$disallowedUser->getName(),
 			null,
 			'qqx',
-			self::$checkuser,
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser ),
 			true
 		);
 
@@ -224,7 +230,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'127.0.0.1',
 			new FauxRequest( [ 'isArchive' => '1' ] ),
 			null,
-			self::$checkuserAndSysop
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuserAndSysop )
 		);
 
 		$this->assertSame( 1, substr_count( $html, 'data-mw-revid' ) );
@@ -237,7 +243,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'',
 			null,
 			null,
-			self::$sysop
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$sysop )
 		);
 	}
 
@@ -248,7 +254,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'',
 			null,
 			null,
-			self::$disallowedUser
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$disallowedUser )
 		);
 	}
 
@@ -259,7 +265,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'',
 			new FauxRequest( [ 'isArchive' => '1' ] ),
 			null,
-			self::$checkuser
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser )
 		);
 	}
 
@@ -267,7 +273,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 		$this->getServiceContainer()->getBlockUserFactory()
 			->newBlockUser(
 				self::$checkuser->getName(),
-				self::$sysop,
+				$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$sysop ),
 				'infinity'
 			)
 			->placeBlock();
@@ -277,16 +283,20 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'',
 			null,
 			null,
-			self::$checkuser
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser )
 		);
 	}
 
 	public function testUserCanExecute(): void {
 		$this->assertTrue(
-			$this->newSpecialPage()->userCanExecute( self::$checkuser )
+			$this->newSpecialPage()->userCanExecute(
+				$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser )
+			)
 		);
 		$this->assertFalse(
-			$this->newSpecialPage()->userCanExecute( self::$disallowedUser )
+			$this->newSpecialPage()->userCanExecute(
+				$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$disallowedUser )
+			)
 		);
 	}
 
@@ -306,7 +316,7 @@ class SpecialIPContributionsTest extends SpecialPageTestBase {
 			'127.0.0.1',
 			null,
 			'en',
-			self::$checkuser,
+			$this->getServiceContainer()->getUserFactory()->newFromUserIdentity( self::$checkuser ),
 			true
 		);
 
