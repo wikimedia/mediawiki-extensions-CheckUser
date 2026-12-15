@@ -128,6 +128,7 @@
 	"checkuser-log-search-initiator": "Sprawdzający:",
 	"checkuser-log-search-reason": "Powód:",
 	"checkuser-log-search-reason-help": "Filtruj wpisy rejestru, które zawierają ten powód.",
+	"checkuser-log-search-useragent": "Aplikacja klienta:",
 	"checkuser-ipeditcount": "~$1 od wszystkich użytkowników",
 	"checkuser-ipeditcount-64": "~$1 od wszystkich użytkowników w tej podsieci /64",
 	"checkuser-log-entry-userips": "$3, $1 {{GENDER:$6|otrzymał|otrzymała|otrzymał(a)}} adresy IP używane {{GENDER:$7|przez}} $2",

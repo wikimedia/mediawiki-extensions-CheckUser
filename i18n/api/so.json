@@ -21,6 +21,7 @@
 	"apihelp-query+checkuserlog-param-user": "Magaca isticmaalaha CheckUser.",
 	"apihelp-query+checkuserlog-param-target": "Isticmaalaha la hubiyay, ciwaanka IP, ama xadka CIDR.",
 	"apihelp-query+checkuserlog-param-reason": "Sababta la bixiyay ee baaritaanka.",
+	"apihelp-query+checkuserlog-param-useragent": "Xarigga wakiilka isticmaalaha ee lagu shaandheeyay hubinta.",
 	"apihelp-query+checkuserlog-param-limit": "Xadka safafka.",
 	"apihelp-query+checkuserlog-param-from": "Waqtiga laga bilaabayo tirinta.",
 	"apihelp-query+checkuserlog-param-to": "Waqtiga lagu joojinayo tirinta.",
