@@ -374,11 +374,24 @@ class PageDisplayTest extends MediaWikiIntegrationTestCase {
 	) {
 		$this->disableAutoCreateTempUser();
 
-		$context = new DerivativeContext( RequestContext::getMain() );
-		$context->setTitle( SpecialPage::getTitleFor( 'Contributions' ) );
 		$performer = $performerIsNamed ?
 			$this->mockRegisteredUltimateAuthority() :
 			$this->mockAnonUltimateAuthority();
+		$this->assertArrayEquals(
+			$expected,
+			$this->getUserInfoCardJsConfigVars( $performer, $isEnabled ),
+			false,
+			true
+		);
+	}
+
+	/**
+	 * Runs {@link PageDisplay::onBeforePageDisplay} on Special:Contributions for the given
+	 * performer and returns the JS config vars it added.
+	 */
+	private function getUserInfoCardJsConfigVars( Authority $performer, bool $isEnabled ): array {
+		$context = new DerivativeContext( RequestContext::getMain() );
+		$context->setTitle( SpecialPage::getTitleFor( 'Contributions' ) );
 		$context->setAuthority( $performer );
 		$output = $context->getOutput();
 		$output->setContext( $context );
@@ -407,12 +420,7 @@ class PageDisplayTest extends MediaWikiIntegrationTestCase {
 			$this->createMock( Skin::class )
 		);
 
-		$this->assertArrayEquals(
-			$expected,
-			$output->getJsConfigVars(),
-			false,
-			true
-		);
+		return $output->getJsConfigVars();
 	}
 
 	public static function provideOnBeforePageDisplayForUserInfoCard() {
@@ -439,6 +447,42 @@ class PageDisplayTest extends MediaWikiIntegrationTestCase {
 				'performerIsNamed' => false,
 				'expected' => [],
 			],
+		];
+	}
+
+	/** @dataProvider provideOnBeforePageDisplayForUserInfoCardWithBlockedPerformer */
+	public function testOnBeforePageDisplayForUserInfoCardWithBlockedPerformer(
+		bool $isSitewide,
+		bool $expectCheckUserAccess
+	): void {
+		$this->disableAutoCreateTempUser();
+
+		$block = $this->createMock( Block::class );
+		$block->method( 'isSitewide' )->willReturn( $isSitewide );
+		$performer = $this->mockUserAuthorityWithBlock(
+			new UserIdentityValue( 42, 'BlockedCheckUser' ),
+			$block,
+			[ 'checkuser', 'checkuser-log' ]
+		);
+
+		$jsConfigVars = $this->getUserInfoCardJsConfigVars( $performer, true );
+
+		$this->assertSame(
+			$expectCheckUserAccess,
+			$jsConfigVars['wgCheckUserCanPerformCheckUser'],
+			'wgCheckUserCanPerformCheckUser is not set as expected'
+		);
+		$this->assertSame(
+			$expectCheckUserAccess,
+			$jsConfigVars['wgCheckUserCanViewCheckUserLog'],
+			'wgCheckUserCanViewCheckUserLog is not set as expected'
+		);
+	}
+
+	public static function provideOnBeforePageDisplayForUserInfoCardWithBlockedPerformer(): array {
+		return [
+			'Performer is partially blocked' => [ 'isSitewide' => false, 'expectCheckUserAccess' => true ],
+			'Performer is sitewide blocked' => [ 'isSitewide' => true, 'expectCheckUserAccess' => false ],
 		];
 	}
 
