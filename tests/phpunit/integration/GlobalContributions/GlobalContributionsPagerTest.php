@@ -20,6 +20,7 @@ use MediaWiki\HookContainer\HookContainer;
 use MediaWiki\Html\Html;
 use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\Linker\UserLinkRenderer;
+use MediaWiki\Permissions\Authority;
 use MediaWiki\Permissions\SimpleAuthority;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Revision\RevisionStore;
@@ -325,25 +326,52 @@ class GlobalContributionsPagerTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @dataProvider provideFormatDateLink
 	 */
-	public function testFormatDateLink( $isHidden ) {
+	public function testFormatDateLink( int $revDeleted, array $permissions, bool $expectLink ): void {
 		$row = $this->getRow( [
 			'sourcewiki' => 'otherwiki',
 			'rev_timestamp' => '20240101000000',
-			'rev_deleted' => $isHidden ? '1' : '0',
+			'rev_deleted' => $revDeleted,
 		] );
 		$pager = $this->getWrappedPager( '127.0.0.1', $row->page_title );
+		$pager->permissions = new ExternalPermissions( [ 'otherwiki' => $permissions ] );
 
 		$formatted = $pager->formatDateLink( $row );
 		$this->assertStringContainsString( '2024', $formatted );
-		if ( $isHidden ) {
-			$this->assertStringNotContainsString( 'external', $formatted );
-		} else {
+		if ( $expectLink ) {
 			$this->assertStringContainsString( 'external', $formatted );
+		} else {
+			$this->assertStringNotContainsString( 'external', $formatted );
 		}
 	}
 
-	public static function provideFormatDateLink() {
-		return [ [ true ], [ false ] ];
+	public static function provideFormatDateLink(): array {
+		return [
+			'No link for deleted text without permissions' => [
+				'revDeleted' => RevisionRecord::DELETED_TEXT,
+				'permissions' => [],
+				'expectLink' => false,
+			],
+			'Link for non-deleted text' => [
+				'revDeleted' => 0,
+				'permissions' => [],
+				'expectLink' => true,
+			],
+			'No link for suppressed text with only deletedtext' => [
+				'revDeleted' => RevisionRecord::DELETED_TEXT | RevisionRecord::DELETED_RESTRICTED,
+				'permissions' => [ 'deletedtext' => [] ],
+				'expectLink' => false,
+			],
+			'No link for suppressed text with only viewsuppressed' => [
+				'revDeleted' => RevisionRecord::DELETED_TEXT | RevisionRecord::DELETED_RESTRICTED,
+				'permissions' => [ 'viewsuppressed' => [] ],
+				'expectLink' => false,
+			],
+			'Link for suppressed text with deletedtext and viewsuppressed' => [
+				'revDeleted' => RevisionRecord::DELETED_TEXT | RevisionRecord::DELETED_RESTRICTED,
+				'permissions' => [ 'deletedtext' => [], 'viewsuppressed' => [] ],
+				'expectLink' => true,
+			],
+		];
 	}
 
 	/**
@@ -475,6 +503,11 @@ class GlobalContributionsPagerTest extends MediaWikiIntegrationTestCase {
 				->willReturn( $this->revisionRecord );
 
 			$this->revisionRecord
+				->expects( $this->atMost( 1 ) )
+				->method( 'isDeleted' )
+				->willReturnCallback( static fn ( int $field ): bool => (bool)( (int)$row->rev_deleted & $field ) );
+
+			$this->revisionRecord
 				->method( 'getComment' )
 				->with( RevisionRecord::RAW, $authority )
 				->willReturn(
@@ -525,6 +558,9 @@ class GlobalContributionsPagerTest extends MediaWikiIntegrationTestCase {
 		$otherWikIdProvider = static fn () => 'otherwiki';
 		$summaryUnavailableMessage =
 			'<span class="history-deleted comment">' .
+			'(rev-deleted-comment)</span>';
+		$summarySuppressedMessage =
+			'<span class="history-deleted mw-history-suppressed comment">' .
 			'(rev-deleted-comment)</span>';
 		$noCommentMessage =
 			'<span class="comment mw-comment-none">(changeslist-nocomment)</span>';
@@ -627,6 +663,37 @@ class GlobalContributionsPagerTest extends MediaWikiIntegrationTestCase {
 				'permissions' => [
 					'deletedtext' => [],
 					'deletedhistory' => [],
+				],
+				'canAccessLocalComment' => false,
+				'hasStoredComment' => true,
+				'formattedComment'  => 'Formatted comment',
+			],
+			'External wiki, suppressed comment, has only deletedhistory' => [
+				'expected' => $summarySuppressedMessage,
+				'sourceWiki' => $otherWikIdProvider,
+				'row' => [
+					'sourcewiki' => $otherWikIdProvider,
+					'rev_deleted' => RevisionRecord::DELETED_COMMENT | RevisionRecord::DELETED_RESTRICTED,
+				],
+				'hasRevisionRecord' => false,
+				'permissions' => [
+					'deletedhistory' => [],
+				],
+				'canAccessLocalComment' => false,
+				'hasStoredComment' => true,
+				'formattedComment'  => 'Formatted comment',
+			],
+			'External wiki, suppressed comment, has deletedhistory and suppressrevision' => [
+				'expected' => 'Formatted comment',
+				'sourceWiki' => $otherWikIdProvider,
+				'row' => [
+					'sourcewiki' => $otherWikIdProvider,
+					'rev_deleted' => RevisionRecord::DELETED_COMMENT | RevisionRecord::DELETED_RESTRICTED,
+				],
+				'hasRevisionRecord' => false,
+				'permissions' => [
+					'deletedhistory' => [],
+					'suppressrevision' => [],
 				],
 				'canAccessLocalComment' => false,
 				'hasStoredComment' => true,
@@ -1166,7 +1233,7 @@ class GlobalContributionsPagerTest extends MediaWikiIntegrationTestCase {
 		// Object representing the current user
 		$authority = new SimpleAuthority(
 			new UserIdentityValue( 0, '127.0.0.1' ),
-			[]
+			[ 'viewsuppressed' ]
 		);
 
 		// This test handles results for external wikis and, when that happens,
@@ -1299,7 +1366,11 @@ class GlobalContributionsPagerTest extends MediaWikiIntegrationTestCase {
 			->with(
 				$this->isInstanceOf( SelectQueryBuilder::class ),
 				'revision',
-				$this->identicalTo( $authority ),
+				// Only other wikis are queried; this wiki's rights must not reveal their restricted tags.
+				$this->callback(
+					static fn ( Authority $tagViewer ): bool =>
+					!$tagViewer->isAllowedAny( 'viewsuppressed', 'suppressrevision' )
+				),
 				$this->anything(),
 				$this->anything()
 			);

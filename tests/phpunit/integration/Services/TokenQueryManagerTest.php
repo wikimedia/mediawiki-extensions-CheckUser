@@ -41,6 +41,45 @@ class TokenQueryManagerTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
+	public function testUpdateTokenKeepsExpiryOfCurrentToken(): void {
+		$tokenManager = $this->createMock( TokenManager::class );
+		$tokenManager->method( 'decode' )->willReturn( [ 'foo' => 'bar' ] );
+		$tokenManager->method( 'getExpiry' )
+			->with( $this->anything(), 'token' )
+			->willReturn( 1234 );
+		$tokenManager->expects( $this->once() )
+			->method( 'encode' )
+			->with( $this->anything(), [ 'foo' => 'bar', 'offset' => 'abc' ], TokenManager::AUDIENCE_INVESTIGATE, 1234 )
+			->willReturn( 'newtoken' );
+
+		$tokenQueryManager = new TokenQueryManager( $tokenManager );
+		$this->assertSame(
+			'newtoken',
+			$tokenQueryManager->updateToken(
+				new FauxRequest( [ 'token' => 'token' ] ),
+				[ 'offset' => 'abc' ],
+				TokenManager::AUDIENCE_INVESTIGATE
+			),
+			'TokenQueryManager::updateToken should return the token from TokenManager::encode'
+		);
+	}
+
+	public function testUpdateTokenWithInvalidToken(): void {
+		$tokenManager = $this->createMock( TokenManager::class );
+		$tokenManager->method( 'decode' )->willThrowException( new \Exception() );
+		$tokenManager->method( 'getExpiry' )->willThrowException( new \Exception() );
+		$tokenManager->expects( $this->once() )
+			->method( 'encode' )
+			->with( $this->anything(), [ 'offset' => 'abc' ], TokenManager::AUDIENCE_INVESTIGATE, null );
+
+		$tokenQueryManager = new TokenQueryManager( $tokenManager );
+		$tokenQueryManager->updateToken(
+			new FauxRequest( [ 'token' => 'token' ] ),
+			[ 'offset' => 'abc' ],
+			TokenManager::AUDIENCE_INVESTIGATE
+		);
+	}
+
 	public function testGetDataFromRequest() {
 		$request = new FauxRequest( [ 'token' => 'token' ] );
 
