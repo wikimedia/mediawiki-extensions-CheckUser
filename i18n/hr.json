@@ -204,5 +204,6 @@
 	"checkuser-contributions-temporary-accounts-on-ip": "Broj privremenih računa na ovoj IP adresi: $1",
 	"checkuser-contributions-temporary-accounts-on-ip-with-blocked": "Privremeni računi na ovoj IP adresi: $1 (blokirani: $2).",
 	"checkuser-contributions-temporary-accounts-related-list-copy-button": "Kopiraj popis računa",
-	"checkuser-related-tas-specialblock-confirm": "Ovim će se blokirati $1 {{PLURAL:$1|račun|računa}}. Blokiranjem računa potvrđujete da ste {PLURAL:$1|1=ga|ih}} provjerili."
+	"checkuser-related-tas-specialblock-confirm": "Ovim će se blokirati $1 {{PLURAL:$1|račun|računa}}. Blokiranjem računa potvrđujete da ste {PLURAL:$1|1=ga|ih}} provjerili.",
+	"rangecalculator": "Izračun raspona IP adresa"
 }
