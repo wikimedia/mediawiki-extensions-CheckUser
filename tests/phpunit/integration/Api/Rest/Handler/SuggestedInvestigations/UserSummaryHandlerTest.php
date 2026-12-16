@@ -4,12 +4,14 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\CheckUser\Tests\Integration\Api\Rest\Handler;
 
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\CheckUser\Api\Rest\Handler\SuggestedInvestigations\UserSummaryHandler;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Services\SuggestedInvestigationsCaseManagerService;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Signals\SuggestedInvestigationsSignalMatchResult;
 use MediaWiki\Extension\CheckUser\Tests\Integration\SuggestedInvestigations\SuggestedInvestigationsTestTrait;
 use MediaWiki\Rest\LocalizedHttpException;
 use MediaWiki\Rest\RequestData;
+use MediaWiki\Tests\Integration\Block\DeferredBlockTestTrait;
 use MediaWiki\Tests\Rest\Handler\HandlerTestTrait;
 use MediaWiki\Tests\Rest\Handler\SessionHelperTestTrait;
 use MediaWikiIntegrationTestCase;
@@ -22,6 +24,7 @@ use Wikimedia\Message\MessageValue;
 class UserSummaryHandlerTest extends MediaWikiIntegrationTestCase {
 
 	use SuggestedInvestigationsTestTrait;
+	use DeferredBlockTestTrait;
 	use HandlerTestTrait;
 	use SessionHelperTestTrait;
 
@@ -137,5 +140,43 @@ class UserSummaryHandlerTest extends MediaWikiIntegrationTestCase {
 			false,
 			true
 		);
+	}
+
+	public function testExecuteWhenPerformerIsBlocked(): void {
+		$performer = $this->getMutableTestUser( [ 'checkuser' ] )->getUser();
+		$this->placeTestBlock( $performer, $this->getTestSysop()->getUser() );
+
+		$this->expectExceptionObject( new LocalizedHttpException( new MessageValue( 'rest-permission-error' ), 403 ) );
+		$this->executeHandler(
+			$this->getObjectUnderTest(),
+			$this->getRequestData( $this->getTestUser()->getUser()->getName() ),
+			[],
+			[],
+			[],
+			[],
+			$performer
+		);
+	}
+
+	// T446858
+	public function testExecuteDoesNotMaterializeDeferredBlock(): void {
+		$this->enableDeferredBlocks();
+		$performer = $this->getMutableTestUser( [ 'checkuser' ] )->getUser();
+		$block = $this->placeTestDeferredBlock( $performer, $this->getTestSysop()->getUser() );
+		// Deferred blocks materialize only for the user of the session
+		RequestContext::getMain()->setUser( $performer );
+
+		$response = $this->executeHandlerAndGetBodyData(
+			$this->getObjectUnderTest(),
+			$this->getRequestData( $this->getTestUser()->getUser()->getName() ),
+			[],
+			[],
+			[],
+			[],
+			$performer
+		);
+
+		$this->assertSame( 0, $response['relatedCasesCount'] );
+		$this->assertTrue( $this->isDeferred( $block ), 'The deferred block must not materialize' );
 	}
 }

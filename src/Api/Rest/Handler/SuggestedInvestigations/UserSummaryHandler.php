@@ -6,6 +6,7 @@ namespace MediaWiki\Extension\CheckUser\Api\Rest\Handler\SuggestedInvestigations
 
 use MediaWiki\Config\Config;
 use MediaWiki\Extension\CheckUser\SuggestedInvestigations\Services\SuggestedInvestigationsCaseLookupService;
+use MediaWiki\Permissions\PermissionStatus;
 use MediaWiki\Rest\Handler\Helper\RestAuthorizeTrait;
 use MediaWiki\Rest\HttpException;
 use MediaWiki\Rest\LocalizedHttpException;
@@ -60,7 +61,11 @@ class UserSummaryHandler extends SimpleHandler {
 				404
 			);
 		}
-		$this->authorizeActionOrThrow( $this->getAuthority(), 'checkuser-suggested-investigations' );
+
+		$status = PermissionStatus::newEmpty();
+		if ( !$this->getAuthority()->isDefinitelyAllowed( 'checkuser-suggested-investigations', $status ) ) {
+			$this->handleStatus( $status );
+		}
 
 		$targetUser = $this->actorStore->getUserIdentityByName( $this->getValidatedParams()['name'] );
 		if ( !$targetUser ) {
