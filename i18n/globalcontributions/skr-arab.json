@@ -2,8 +2,10 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
-	"checkuser-global-contributions-link": "عالمی شراکتاں"
+	"checkuser-global-contributions-link": "عالمی شراکتاں",
+	"checkuser-global-contributions-search-form-wrapper": "عالمی شراکتاں ڳولو"
 }

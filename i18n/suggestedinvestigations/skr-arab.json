@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
@@ -13,5 +14,13 @@
 	"checkuser-suggestedinvestigations-filter-dialog-username-filter-header": "کھاتہ",
 	"checkuser-suggestedinvestigations-header-status": "حیثیت",
 	"checkuser-suggestedinvestigations-header-notes": "نوٹس",
+	"checkuser-suggestedinvestigations-user-check-link-text": "{{GENDER:$1|ورتکار}} چیک کرو",
+	"checkuser-suggestedinvestigations-user-af-hits-count": "$1 فلٹر {{PLURAL:$1|ہٹ|ہٹاں}}",
+	"checkuser-suggestedinvestigations-user-past-checks-link-text": "پچھلی {{GENDER:$1|چیکاں}}",
+	"checkuser-suggestedinvestigations-user-si-cases-count": "{{PLURAL:$1|$1 SI کیس|$1 SI کیس}}",
+	"checkuser-suggestedinvestigations-user-showmore": "+$1 {{PLURAL:$1|کھاتے}} ݙکھاؤ",
+	"checkuser-suggestedinvestigations-user-showless": "چھیکڑی $1 {{PLURAL:$1|کھاتے}} لُکاؤ",
+	"checkuser-suggestedinvestigations-user-check-reason-prefill": "[[$1|تجویز کیتی تحقیق #$2]]: {{GENDER:$3|$3}}",
+	"checkuser-suggestedinvestigations-user-investigate-reason-prefill": "[[$1|تجویز کیتی تحقیق #$2]] توں ورتکار",
 	"checkuser-suggestedinvestigations-queue-view-all": "سارے"
 }

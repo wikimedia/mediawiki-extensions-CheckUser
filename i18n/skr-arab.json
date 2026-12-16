@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
@@ -18,11 +19,20 @@
 	"checkuser-all": "یکے",
 	"checkuser-toollink-check": "پڑتال",
 	"checkuser-log-link-text": "لاگ",
+	"checkuser-block-reason-dropdown": "* عام روک وجوہات\n** کئی کھاتیاں دا غلط ورتارا\n** ٻاہرلیاں سائٹاں ݙو ڳانڈھیاں دی سپامنگ\n** تخریب کاری",
 	"checkuser-centralauth-multilock-list-item": "لنک $1",
 	"checkuser-search-submit": "ڳولو",
 	"checkuser-log-search-target": "نشانہ:",
+	"checkuser-log-search-initiator": "شروع کرݨ آلا:",
 	"checkuser-log-search-reason": "وجہ:",
+	"checkuser-log-search-reason-help": "انھاں لاگ اندراجاں کیتے چھاݨو جنھاں دی ایہ وجہ ہووے۔",
+	"checkuser-log-search-useragent": "ورتکار ایجنٹ:",
 	"checkuser-helper-copy-success": "نقل تھی ڳئے",
 	"checkuser-helper-copy-failed": "نقل کائنی کر سڳا",
-	"checkuser-helper-user": "ورتݨ آلا"
+	"checkuser-helper-user": "ورتݨ آلا",
+	"logentry-checkuser-private-event-user-logout": "API یا {{#special:logout}} ورت تے کامیابی نال {{GENDER:$2|لاگ آؤٹ تھیا}}",
+	"checkuser-rest-userinfo-user-not-found": "غلط ورتکار شناخت ݙتی ڳئی۔",
+	"abusefilter-edit-builder-vars-checkuser-user-ip": "عمل کرݨ کیتے ورتیا IP پتہ، ساریاں ونکیاں دے کھاتیاں کیتے ($1)",
+	"abusefilter-edit-builder-vars-checkuser-user-agent": "عمل کرݨ کیتے ورتی درخواست دی User-Agent تند ($1)",
+	"abusefilter-edit-builder-vars-checkuser-api-user-agent": "Api-User-Agent تند جیہڑی براؤزر وچ چلݨ آلی سکرپٹ ایں عمل کیتے اپݨی سُنڄاݨ کیتے ورتی ($1)"
 }

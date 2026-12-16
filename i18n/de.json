@@ -140,6 +140,8 @@
 	"checkuser-log-entry-af-view-protected-var-value": "$3, $1 {{GENDER:$6|sah}} die Werte der CheckUser-Missbrauchs-Variablen {{GENDER:$7|für}} $2",
 	"checkuser-log-entry-useragent": "(gefiltert nach User-Agent: <bdi>$1</bdi>)",
 	"checkuser-log-entry-useragent-purged": "(gefiltert durch einen User-Agent, der aus dem Logbuch entfernt wurde)",
+	"checkuser-log-entry-useragent-only-userips": "$3, $1 {{GENDER:$6|hatte}} IP-Adressen, die vom User-Agent <bdi>$2</bdi> verwendet wurden",
+	"checkuser-log-entry-useragent-only-useractions": "$3, $1 {{GENDER:$6|hatte}} Aktionen durchgeführt, die mit dem User-Agent <bdi>$2</bdi> durchgeführt wurden",
 	"checkuser-token-fail": "Sitzungsfehler. Bitte erneut versuchen.",
 	"prefs-checkuser": "Checkuser",
 	"checkuser-preference-default-checktype-users": "Standard-Prüftyp für einen Benutzernamen auf {{#special:CheckUser}}:",
@@ -185,6 +187,7 @@
 	"abusefilter-edit-builder-vars-checkuser-client-hints-platform": "Client-Hinweise: Betriebssystem ($1)",
 	"abusefilter-edit-builder-vars-checkuser-client-hints-platform-version": "Client-Hinweise: Betriebssystemversion ($1)",
 	"abusefilter-edit-builder-vars-checkuser-client-hints-wow64": "Client-Hinweise: Gibt an, ob es sich bei dem Browser um eine 32-Bit-Binärdatei unter 64-Bit-Windows handelt ($1)",
+	"abusefilter-edit-builder-vars-checkuser-api-user-agent": "Der Api-User-Agent-String, mit dem sich ein im Browser ausgeführtes Skript für diese Aktion identifiziert hat ($1)",
 	"abusefilter-edit-builder-vars-checkuser-is-browser": "Bewertung der Wahrscheinlichkeit, dass die Aktion von einem Browser ausgeführt wurde ($1)",
 	"abusefilter-edit-builder-vars-checkuser-ja3n": "JA3N TLS-Fingerabdruck ($1)",
 	"abusefilter-edit-builder-vars-checkuser-ja4h": "JA4H HTTP-Fingerabdruck ($1)"

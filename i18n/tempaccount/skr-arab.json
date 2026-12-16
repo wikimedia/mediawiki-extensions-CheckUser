@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
@@ -13,6 +14,7 @@
 	"checkuser-ip-contributions": "آئی پی ونگاراں",
 	"checkuser-ip-contributions-permission-error-title": "اجازت وچ خرابی",
 	"checkuser-ip-contributions-tab-label-contributions": "ونگاراں",
+	"checkuser-ip-contributions-search-form-wrapper": "IP شراکتاں ڳولو",
 	"checkuser-ip-contributions-deleted-contributions-link": "ورتݨ آلے دے کم مٹا ݙتے ڳئے",
 	"checkuser-ip-contributions-contributions-link": "ونگاراں",
 	"checkuser-tempaccount-reveal-ip-button-label": "آئی پی ݙکھاؤ",

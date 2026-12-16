@@ -2,12 +2,14 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
 	"checkuser-investigateblock-expiry": "مُکسی",
 	"checkuser-investigateblock-reason": "سبب",
 	"checkuser-investigateblock-options": "اضافی اختیارات",
+	"checkuser-investigateblock-notice-user-page-label": "ورتکار ورقے تے نوٹس چھوڑو",
 	"checkuser-investigate-subtitle-cancel-button-label": "منسوخ",
 	"checkuser-investigate-subtitle-continue-button-label": "جاری رکھو",
 	"checkuser-investigate-indicator-logs": "لاگ",
@@ -27,6 +29,8 @@
 	"checkuser-investigate-filters-legend": "چھاݨے",
 	"checkuser-investigate-compare-copy-button-label": "وکی عبارت ݙکھاؤ",
 	"checkuser-investigate-compare-copy-button-label-hide": "وکی عبارت لُکاؤ",
+	"checkuser-investigate-compare-table-button-add-user-targets-label": "ایں IP تے سارے ورتکار ݙکھاؤ",
+	"checkuser-investigate-compare-table-button-add-user-targets-log-label": "ایں IP کوں تحقیق وچ شامل کرو",
 	"checkuser-investigate-compare-table-button-contribs-label": "ونگاراں",
 	"checkuser-investigate-compare-table-cell-unregistered": "اݨ رجسٹرڈ",
 	"checkuser-investigate-compare-table-header-username": "ورتݨ ناں",

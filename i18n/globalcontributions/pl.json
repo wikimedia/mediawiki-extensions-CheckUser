@@ -43,7 +43,7 @@
 	"checkuser-global-contributions-target-label": "Nazwa użytkownika, adres IP bądź zakres adresów IP:",
 	"checkuser-global-contributions-target-placeholder": "Nazwa użytkownika, adres IP bądź zakres adresów IP",
 	"checkuser-global-contributions-search-form-wrapper": "Szukaj wkładu globalnego",
-	"checkuser-global-contributions-results-title": "Globalny wkład dla $1",
+	"checkuser-global-contributions-results-title": "Globalny wkład $1",
 	"checkuser-global-contributions-no-results-no-permissions": "<strong>Brak wyników pasujących do zapytania.</strong> Możesz nie mieć uprawnień do wyświetlania adresów IP używanych przez konta tymczasowe.",
 	"checkuser-global-contributions-no-results-no-global-preference": "<strong>Brak wyników pasujących do zapytania.</strong> Aby zobaczyć pełne wyniki, musisz wyrazić zgodę w [$1 swoich globalnych preferencjach].",
 	"checkuser-global-contributions-no-global-preference": "Aby zobaczyć pełne wyniki, musisz wyrazić zgodę w [$1 swoich globalnych preferencjach].",

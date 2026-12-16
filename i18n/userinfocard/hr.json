@@ -41,7 +41,7 @@
 	"checkuser-userinfocard-menu-view-global-account": "{{GENDER:$1|Prikaži informacije o globalnim računima}}",
 	"checkuser-userinfocard-menu-add-to-watchlist": "{{GENDER:$1|Prati suradničku stranicu}}",
 	"checkuser-userinfocard-menu-block-user": "{{GENDER:$1|Blokiraj}}",
-	"checkuser-userinfocard-menu-provide-feedback": "Povratne informacije o ovoj značajki",
+	"checkuser-userinfocard-menu-provide-feedback": "Vaš osvrt na ovu značajku",
 	"checkuser-userinfocard-menu-turn-off": "Isključi ovu značajku",
 	"checkuser-userinfocard-menu-view-xtools": "Pregled na XTools",
 	"checkuser-userinfocard-loading-label": "Učitavanje podataka",

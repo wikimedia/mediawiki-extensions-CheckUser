@@ -123,6 +123,8 @@
 	"checkuser-log-search-initiator": "البادىء:",
 	"checkuser-log-search-reason": "السبب:",
 	"checkuser-log-search-reason-help": "تصفية إدخالات السجل التي لها هذا السبب.",
+	"checkuser-log-search-useragent": "وكيل المستخدم:",
+	"checkuser-log-search-useragent-help": "قم بتصفية عمليات التحقق التي تمت تصفيتها باستخدام وكيل المستخدم هذا تحديدًا. سيتم حذف مصطلح تصفية وكيل المستخدم من عمليات التحقق القديمة.",
 	"checkuser-ipeditcount": "~$1 من كل المستخدمين",
 	"checkuser-ipeditcount-64": "~$1 من كل المستخدمين في نطاق /64",
 	"checkuser-time-range": "$1 -- $2",

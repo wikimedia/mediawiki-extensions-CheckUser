@@ -26,6 +26,7 @@
 	"apihelp-query+checkuserlog-param-user": "Nome de usuario do verificador de usuarios.",
 	"apihelp-query+checkuserlog-param-target": "Usuario comprobado, enderezo IP ou rango CIDR.",
 	"apihelp-query+checkuserlog-param-reason": "Motivo achegado para a comprobación.",
+	"apihelp-query+checkuserlog-param-useragent": "Cadea de axente de usuario coa que se filtrou a comprobación.",
 	"apihelp-query+checkuserlog-param-limit": "Límite de filas.",
 	"apihelp-query+checkuserlog-param-from": "Selo de tempo no que comezar a enumeración.",
 	"apihelp-query+checkuserlog-param-to": "Selo de tempo no que rematar a enumeración.",
