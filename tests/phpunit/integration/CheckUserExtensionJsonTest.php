@@ -21,6 +21,7 @@ class CheckUserExtensionJsonTest extends ExtensionJsonTestBase {
 			'GlobalPreferencesHandler' => 'GlobalPreferences',
 			'GlobalBlockingHandler' => 'GlobalBlocking',
 			'IPInfoHandler' => 'IPInfo',
+			'GlobalContributionsGlobalBlockHandler' => 'GlobalBlocking',
 			'UserMerge' => 'UserMerge',
 		];
 		foreach ( self::getExtensionJson()['HookHandlers'] ?? [] as $name => $specification ) {
