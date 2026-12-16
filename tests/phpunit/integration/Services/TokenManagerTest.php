@@ -2,6 +2,7 @@
 
 namespace MediaWiki\CheckUser\Tests\Integration\Services;
 
+use Firebase\JWT\ExpiredException;
 use Firebase\JWT\JWT;
 use MediaWiki\CheckUser\Services\TokenManager;
 use MediaWiki\Config\ConfigException;
@@ -119,6 +120,45 @@ class TokenManagerTest extends MediaWikiIntegrationTestCase {
 				TokenManager::AUDIENCE_CHECKUSER,
 			],
 		];
+	}
+
+	public function testGetExpiryForNewToken(): void {
+		$tokenManager = new TokenManager( 'abcdef' );
+		$session = $this->getServiceContainer()->getSessionManager()->getEmptySession();
+		$encoded = $tokenManager->encode( $session, [], TokenManager::AUDIENCE_INVESTIGATE );
+
+		$this->assertSame(
+			86400,
+			$tokenManager->getExpiry( $session, $encoded ),
+			'A new token should expire 24 hours after it is created'
+		);
+	}
+
+	public function testEncodeWithExpiry(): void {
+		$tokenManager = new TokenManager( 'abcdef' );
+		$session = $this->getServiceContainer()->getSessionManager()->getEmptySession();
+		$encoded = $tokenManager->encode( $session, [ 'foo' => 'bar' ], TokenManager::AUDIENCE_INVESTIGATE, 1234 );
+
+		$this->assertSame(
+			1234,
+			$tokenManager->getExpiry( $session, $encoded ),
+			'The token should use the expiry that was given to TokenManager::encode'
+		);
+		$this->assertSame(
+			[ 'foo' => 'bar' ],
+			$tokenManager->decode( $session, $encoded, TokenManager::AUDIENCE_INVESTIGATE ),
+			'The token data should not change when an expiry is given'
+		);
+	}
+
+	public function testGetExpiryForExpiredToken(): void {
+		$this->expectException( ExpiredException::class );
+
+		$tokenManager = new TokenManager( 'abcdef' );
+		$session = $this->getServiceContainer()->getSessionManager()->getEmptySession();
+		$encoded = $tokenManager->encode( $session, [], TokenManager::AUDIENCE_INVESTIGATE, 30 );
+
+		$tokenManager->getExpiry( $session, $encoded );
 	}
 
 	public function testConstructorWithNoSecret() {
