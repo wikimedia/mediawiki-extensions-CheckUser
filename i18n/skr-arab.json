@@ -2,7 +2,8 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
-			"Umar Shahid"
+			"Umar Shahid",
+			"Tauqeerkhansurani"
 		]
 	},
 	"checkuser-clienthints-name-architecture": "ماہر فن تعمیر",
@@ -18,18 +19,23 @@
 	"checkuser-all": "یکے",
 	"checkuser-toollink-check": "پڑتال",
 	"checkuser-log-link-text": "لاگ",
+	"checkuser-block-reason-dropdown": "* عام روک وجوہات\n** کئی کھاتیاں دا غلط ورتارا\n** ٻاہرلیاں سائٹاں ݙو ڳانڈھیاں دی سپامنگ\n** تخریب کاری",
 	"checkuser-centralauth-multilock-list-item": "لنک $1",
 	"checkuser-search-submit": "ڳولو",
 	"checkuser-log-search-target": "نشانہ:",
+	"checkuser-log-search-initiator": "شروع کرݨ آلا:",
 	"checkuser-log-search-reason": "وجہ:",
+	"checkuser-log-search-reason-help": "انھاں لاگ اندراجاں کیتے چھاݨو جنھاں دی ایہ وجہ ہووے۔",
 	"checkuser-helper-copy-success": "نقل تھی ڳئے",
 	"checkuser-helper-copy-failed": "نقل کائنی کر سڳا",
 	"checkuser-helper-user": "ورتݨ آلا",
+	"logentry-checkuser-private-event-user-logout": "API یا {{#special:logout}} ورت تے کامیابی نال {{GENDER:$2|لاگ آؤٹ تھیا}}",
 	"checkuser-temporary-accounts-onboarding-dialog-skip-all": "سارے چھوڑو",
 	"checkuser-temporary-accounts-onboarding-dialog-stepper-label": "$2 وچوں $1 واں",
 	"checkuser-temporary-accounts-onboarding-dialog-previous-label": "پچھلا",
 	"checkuser-temporary-accounts-onboarding-dialog-next-label": "اڳلا",
 	"checkuser-temporary-accounts-onboarding-dialog-close-label": "بند کرو",
+	"checkuser-rest-userinfo-user-not-found": "غلط ورتکار شناخت ݙتی ڳئی۔",
 	"checkuser-investigateblock-reason": "سبب",
 	"checkuser-investigateblock-options": "اضافی اختیارات",
 	"checkuser-investigate-subtitle-cancel-button-label": "منسوخ",
