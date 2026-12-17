@@ -2,9 +2,12 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
 	"checkuser-userinfocard-close-button-aria-label": "بند کرو",
-	"checkuser-userinfocard-sharedblocked-count-incomplete": "$1+"
+	"checkuser-userinfocard-sharedblocked-count-incomplete": "$1+",
+	"checkuser-userinfocard-activity-chart-label": "چھیکڑے 60 ݙین٘ہاں وچ ترمیمی سرگرمی ({{PLURAL:$1|$1 ترمیم|0=کوئی ترمیم کائنی}})",
+	"checkuser-userinfocard-chart-tooltip-label": "$1 ({{PLURAL:$2|$2 ترمیم|0=کوئی ترمیم کائنی}})"
 }
