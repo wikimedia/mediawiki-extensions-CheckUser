@@ -308,7 +308,7 @@ $specialPageAliases['ko'] = [
 	'Investigate' => [ '조사', '사용자조사' ],
 	'InvestigateBlock' => [ '조사차단', '사용자조사차단' ],
 	'IPContributions' => [ 'IP기여' ],
-	'SuggestedInvestigations' => [ '조사제안', '제안된조사' ],
+	'SuggestedInvestigations' => [ '조사제안', '제안된조사', '검사제안', '제안된검사' ],
 	'RangeCalculator' => [ '대역계산기', 'IP대역계산기', '대역계산', 'IP대역계산' ],
 ];
 
