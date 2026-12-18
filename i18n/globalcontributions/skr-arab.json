@@ -6,6 +6,29 @@
 			"Umar Shahid"
 		]
 	},
+	"checkuser-global-contributions-no-results-no-central-user": "<strong>ڳول نال میل کھاندا کوئی نتیجہ کائنی</strong>۔ ورتݨ آلا \"$1\" رجسٹرڈ کائنی۔",
 	"checkuser-global-contributions-link": "عالمی شراکتاں",
-	"checkuser-global-contributions-search-form-wrapper": "عالمی شراکتاں ڳولو"
+	"checkuser-global-contributions-link-sidebar": "عالمی شراکتاں",
+	"checkuser-global-contributions-summary": "پچھلے $1 {{PLURAL:$1|ݙینھ|ݙینھاں}} وچ سارے وکی منصوبیاں وچ ورتݨ آلے دیاں ترمیماں گھنو۔",
+	"checkuser-global-contributions": "عالمی شراکتاں ڳولو",
+	"checkuser-global-contributions-permission-error-title": "اجازت غلطی",
+	"checkuser-global-contributions-permission-error-description": "عالمی شراکت ݙیکھݨ کیتے، براہ کرم [[Special:GlobalPreferences|آپݨی عالمی ترجیحات]] وچ معاہدہ منو۔",
+	"checkuser-global-contributions-subtitle": "پچھلے $1 {{PLURAL:$1|ݙین٘ہ}} دے نتیجے ݙکھیندے، ساریاں وکیاں کیتے جتھاں تہاکوں شراکت ݙیکھݨ دا حق ہے۔ فی وکی $2 {{PLURAL:$2|نتیجے}} تائیں محدود۔",
+	"checkuser-global-contributions-subtitle-account": "پچھلے $1 {{PLURAL:$1|ݙین٘ہ}} دے نتیجے ݙکھیندے، ساریاں وکیاں کیتے۔ فی وکی $2 {{PLURAL:$2|نتیجے}} تائیں محدود۔",
+	"checkuser-global-contributions-target-label": "ورتݨ آلا ناں، IP پتہ یا حد:",
+	"checkuser-global-contributions-target-placeholder": "ورتݨ آلا ناں، IP پتہ یا حد",
+	"checkuser-global-contributions-search-form-wrapper": "عالمی شراکتاں ڳولو",
+	"checkuser-global-contributions-results-title": "$1 کیتے عالمی شراکتاں",
+	"checkuser-global-contributions-no-results-no-permissions": "<strong>سوال نال میل کھاندے کوئی نتیجے کائنی۔</strong> تہاکوں عارضی کھاتیاں دے استعمال IP پتہ ݙیکھݨ دی اجازت نئیں تھی سڳدی۔",
+	"checkuser-global-contributions-no-results-no-global-preference": "<strong>سوال نال میل کھاندے کوئی نتیجے کائنی۔</strong> ایہ نتیجے نامکمل تھی سڳدن کیوں جو تہاکوں [$1 آپݨی عالمی ترجیحات] وچ معاہدہ منݨا پوسی۔",
+	"checkuser-global-contributions-no-global-preference": "ایہ نتیجے نامکمل تھی سڳدن کیوں جو تہاکوں [$1 آپݨی عالمی ترجیحات] وچ معاہدہ منݨا پوسی۔",
+	"checkuser-global-contributions-api-lookup-error": "کجھ وکیاں توں ڈیٹا لوڈ کرݨ وچ خرابی۔ ایہ نتیجے نامکمل ہن۔ <strong>ول کوشش کرݨ مدد کر سڳدے۔</strong>",
+	"checkuser-global-contributions-no-results-no-visible-contribs": "<strong>ڳول نال میل کھاندا کوئی نتیجہ کائنی۔</strong> ورتݨ آلا \"$1\" دیاں کوئی ݙیکھی ونڄݨ آلیاں شراکتاں کائنی۔",
+	"checkuser-global-contributions-no-results-when-filters-applied": "<strong>سوال نال میل کھاندے کوئی نتیجے کائنی۔</strong> تساں آپݨے تلاش پیرامیٹر بدل تے شراکت لبھ سڳدے ہو۔",
+	"checkuser-global-contributions-page-when-no-namespace-translation-available": "نیم اسپیس[$1]:$2",
+	"checkuser-ipinfo-global-contributions-url-text": "عالمی شراکتاں ݙیکھو",
+	"checkuser-ipinfo-global-contributions-label": "عالمی شراکتاں",
+	"checkuser-ipinfo-global-contributions-tooltip": "ایں IP پتے توں کیتیاں کراس وکی ترمیماں دی تعداد۔",
+	"checkuser-ipinfo-global-contributions-value": "{{PLURAL:$1|$1 عالمی ترمیم|$1 عالمی ترمیماں|0=کوئی عالمی ترمیم کائنی}}",
+	"tooltip-t-global-contributions": "{{GENDER:$1|ایں ورتݨ آلے}} دیاں ساریاں وکیاں وچ شراکتاں دی فہرست"
 }
