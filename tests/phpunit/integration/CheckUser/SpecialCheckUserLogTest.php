@@ -241,6 +241,40 @@ class SpecialCheckUserLogTest extends SpecialPageTestBase {
 		$this->assertStringContainsString( 'mw-checkuser-log-highlight-entry', $html );
 	}
 
+	public function testChecksByLinkIsLimitedToTheDaysAroundTheCheck() {
+		// The "checks by" link should only show the checks made by the performer
+		// on the day before, the day of and the day after the check, and highlight it.
+		$viewer = $this->getTestCheckUser();
+		$this->getServiceContainer()->getUserOptionsManager()
+			->setOption( $viewer, 'timecorrection', 'ZoneInfo|-600|Pacific/Honolulu' );
+		[ $html ] = $this->executeSpecialPage( '', new FauxRequest(), null, $viewer );
+		$queries = [];
+		foreach ( DOMCompat::querySelectorAll( DOMUtils::parseHTML( $html ), '.mw-usertoollinks a' ) as $link ) {
+			if ( $link->textContent === '(checkuser-log-checks-by)' ) {
+				parse_str( (string)parse_url( $link->getAttribute( 'href' ), PHP_URL_QUERY ), $query );
+				$queries[] = $query;
+			}
+		}
+		$this->assertNotEmpty( $queries, 'No "checks by" links were found' );
+		foreach ( $queries as $query ) {
+			$this->assertArrayHasKey( 'start', $query );
+			$this->assertArrayHasKey( 'end', $query );
+			$this->assertArrayHasKey( 'highlight', $query );
+		}
+
+		$expected = [
+			'cuInitiator' => self::$testCheckUser->getName(),
+			'start' => '2024-05-03',
+			'end' => '2024-05-05',
+			'highlight' => $this->getDb()->timestamp( '20240504030202' ),
+		];
+		$matching = array_filter(
+			$queries,
+			static fn ( $query ) => array_intersect_key( $query, $expected ) == $expected
+		);
+		$this->assertNotEmpty( $matching, 'The link for the check made on 2024-05-04 has the wrong date range' );
+	}
+
 	/** @dataProvider provideLogEntryWithUserAgent */
 	public function testLogEntryWithUserAgent(
 		callable $targetCallback,

@@ -19,6 +19,7 @@ use MediaWiki\User\UserIdentityValue;
 use stdClass;
 use Wikimedia\IPUtils;
 use Wikimedia\Rdbms\IResultWrapper;
+use Wikimedia\Timestamp\TimestampFormat as TS;
 
 class CheckUserLogPager extends RangeChronologicalPager {
 
@@ -147,6 +148,8 @@ class CheckUserLogPager extends RangeChronologicalPager {
 					$user
 				);
 			}
+			// Only show checks made at a similar time to this check
+			$checkTime = (int)wfTimestamp( TS::UNIX, $row->cul_timestamp );
 			$user .= $this->msg( 'word-separator' )->escaped()
 				. Html::rawElement(
 					'span',
@@ -157,6 +160,9 @@ class CheckUserLogPager extends RangeChronologicalPager {
 						[],
 						[
 							'cuInitiator' => $row->actor_name,
+							'start' => gmdate( 'Y-m-d', $checkTime - 86400 ),
+							'end' => gmdate( 'Y-m-d', $checkTime + 86400 ),
+							'highlight' => $row->cul_timestamp,
 						]
 					) )->escaped()
 				);
