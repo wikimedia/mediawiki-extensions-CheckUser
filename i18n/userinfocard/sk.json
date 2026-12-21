@@ -28,7 +28,7 @@
 	"checkuser-userinfocard-joined": "Účet založený: $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "Účet založený: v roku alebo pred rokom 2005",
 	"checkuser-userinfocard-active-wikis-label": "Aktívne wiki",
-	"checkuser-userinfocard-active-wikis-showmore": "Ukázať $1 {{PLURAL:$1|ďalšiu|ďalších}} wiki",
+	"checkuser-userinfocard-active-wikis-showmore": "Ukázať $1 {{PLURAL:$1|ďalšiu|ďalšie|ďalšie|ďalších}} wiki",
 	"checkuser-userinfocard-active-wikis-showless": "Skryť {{PLURAL:$1|poslednú|posledných}} $1 wiki",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Počet aktívnych zablokovaní na všetkých wiki: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Počet aktívnych zablokovaní na všetkých wiki: $1 ($2 na tejto wiki)",

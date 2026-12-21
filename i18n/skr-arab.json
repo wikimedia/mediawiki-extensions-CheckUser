@@ -150,6 +150,8 @@
 	"logentry-checkuser-private-event-email-sent": "ورتݨ آلا \"$4\" کوں ای میل {{GENDER:$2|بھیجی}}",
 	"logentry-checkuser-private-event-autocreate-account": "خودکار بݨ ڳیا",
 	"logentry-checkuser-private-event-create-account": "بݨ ڳیا",
+	"group-checkuser.css": "/* اتھاں رکھا CSS کوڈ صرف چیک ورتن آلیاں کوں متاثر کریسی */",
+	"group-checkuser.js": "/* اتھاں رکھا جاوا اسکرپٹ کوڈ صرف چیک ورتن آلیاں کیتے لوڈ تھیسی */",
 	"checkuser-rest-access-denied": "تُہاکوں ایہ کارروائی کرݨ دی اجازت کائنی",
 	"checkuser-rest-access-denied-blocked-user": "تُہاکوں ایہ کارروائی کرݨ دی اجازت کائنی کیوں جو تُہاݙا اکاؤنٹ روکیا ڳئے",
 	"checkuser-rest-userinfo-user-not-found": "غلط ورتکار شناخت ݙتی ڳئی۔",

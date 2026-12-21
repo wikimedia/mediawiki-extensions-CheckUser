@@ -36,6 +36,7 @@
 	"checkuser-userinfocard-suggested-investigations": "تجویز شدہ تحقیقات کیسز: $1",
 	"checkuser-userinfocard-abusefilter-hits": "بدسلوکی فلٹر ہٹس: $1",
 	"checkuser-userinfocard-abusereview-flags": "AbuseReview جھنڈے (حالیہ ترمیماں، ودھ توں ودھ $2 {{PLURAL:$2|ݙینہ|ݙینہاں}} پرانیاں): $1",
+	"checkuser-userinfocard-abusereview-flag-count": "$1 ($2)",
 	"checkuser-userinfocard-has-checkuser-data": "پچھلے $1 {{PLURAL:$1|ݙینہ|ݙینہاں}} وچ {{GENDER:$2|فعال رہیا}}",
 	"checkuser-userinfocard-sharedblocked-button": "جُڑے روکے اکاؤنٹس جانچو",
 	"checkuser-userinfocard-sharedblocked-button-tooltip": "ݙکھاؤ کتنے روکے اکاؤنٹس اوہو IP پتے یا اوہو براؤزر ورژنز ورتے۔",
