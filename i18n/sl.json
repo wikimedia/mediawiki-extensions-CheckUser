@@ -67,7 +67,7 @@
 	"checkuser-range-outside-limit": "Razpon $1 je zunaj dovoljenih meja.",
 	"checkuser-empty": "Dnevnik ne vsebuje vnosov.",
 	"checkuser-nomatch": "Ni zadetkov.",
-	"checkuser-nomatch-edits": "Ni zadetkov.\nZadnje urejanje je bilo dne $1 ob $2.",
+	"checkuser-nomatch-edits": "Ni najdenih zadetkov.\nZadnje urejanje ali dnevniško dejanje je bilo dne $1 ob $2.",
 	"checkuser-check": "Preveri",
 	"checkuser-toollink-check": "preveri",
 	"checkuser-check-this-user": "Preveri tega uporabnika",

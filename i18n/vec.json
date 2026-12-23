@@ -64,7 +64,7 @@
 	"checkuser-range-outside-limit": "L'intervalo $1 el xe fora dei łimiti consentìi.",
 	"checkuser-empty": "El registro no'l contien dati.",
 	"checkuser-nomatch": "Nissun risultato catà.",
-	"checkuser-nomatch-edits": "No xe stà catà nissun risultato.\nL'ultima modìfega la xe stà a le ore $2 del $1.",
+	"checkuser-nomatch-edits": "Nisun rezultato corispondente.\nL'ùltimo canbiamento o l'ùltima asion registrada ła xe stada el $1 a łe ore $2.",
 	"checkuser-check": "Controla",
 	"checkuser-toollink-check": "controła",
 	"checkuser-check-this-user": "Controła sta utensa",

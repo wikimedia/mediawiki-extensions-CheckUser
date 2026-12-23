@@ -80,7 +80,7 @@
 	"checkuser-range-outside-limit": "Julat $1 adalah di luar had yang dibenarkan.",
 	"checkuser-empty": "Log ini kosong.",
 	"checkuser-nomatch": "Tiada padanan.",
-	"checkuser-nomatch-edits": "Tiada padanan. Suntingan terakhir ialah pada $1, $2.",
+	"checkuser-nomatch-edits": "Tiada padanan yang ditemui. Aktiviti terakhir disunting atau dilog berlaku pada $1 waktu $2.",
 	"checkuser-check": "Periksa",
 	"checkuser-toollink-check": "periksa",
 	"checkuser-check-this-user": "Periksa pengguna ini",

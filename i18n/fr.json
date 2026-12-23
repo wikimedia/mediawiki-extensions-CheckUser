@@ -133,7 +133,7 @@
 	"checkuser-range-outside-limit": "La plage $1 est en dehors des limites autorisées.",
 	"checkuser-empty": "Le journal ne contient aucun élément.",
 	"checkuser-nomatch": "Aucune correspondance trouvée.",
-	"checkuser-nomatch-edits": "Aucune occurrence trouvée.\nLa dernière modification a eu lieu le $1 à $2.",
+	"checkuser-nomatch-edits": "Aucune occurrence trouvée.\nLa dernière modification ou action journalisée a eu lieu le $1 à $2.",
 	"checkuser-check": "Vérifier",
 	"checkuser-toollink-check": "vérifier",
 	"checkuser-check-this-user": "Vérifier cet utilisateur",

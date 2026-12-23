@@ -97,7 +97,7 @@
 	"checkuser-range-outside-limit": "$1 대역은 허용된 제한을 벗어납니다.",
 	"checkuser-empty": "기록이 없습니다.",
 	"checkuser-nomatch": "일치하는 결과가 없습니다.",
-	"checkuser-nomatch-edits": "일치하는 결과가 없습니다.\n마지막 편집은 $1 $2에 있었습니다.",
+	"checkuser-nomatch-edits": "일치하는 결과가 없습니다.\n마지막 편집 또는 기록된 작업은 $1 $2에 있었습니다.",
 	"checkuser-check": "확인",
 	"checkuser-toollink-check": "검사",
 	"checkuser-check-this-user": "이 사용자 검사",

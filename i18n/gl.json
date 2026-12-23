@@ -83,7 +83,7 @@
 	"checkuser-range-outside-limit": "O rango $1 está fóra dos límites permitidos.",
 	"checkuser-empty": "O rexistro non contén elementos.",
 	"checkuser-nomatch": "Non se atoparon coincidencias.",
-	"checkuser-nomatch-edits": "Non se atoparon coincidencias.\nA última edición foi feita o $1 ás $2.",
+	"checkuser-nomatch-edits": "Non se atoparon coincidencias.\nA última edición ou a última acción rexistrada foi o $1 ás $2.",
 	"checkuser-check": "Comprobar",
 	"checkuser-toollink-check": "comprobar",
 	"checkuser-check-this-user": "Verificar este usuario",

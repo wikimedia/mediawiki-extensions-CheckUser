@@ -83,7 +83,7 @@
 	"checkuser-range-outside-limit": "Rentang [$1] berada di luar rentang yang diizinkan.",
 	"checkuser-empty": "Log kosong.",
 	"checkuser-nomatch": "Tidak ditemukan data yang cocok.",
-	"checkuser-nomatch-edits": "Tidak ditemukan hasil sesuai kriteria yang diberikan.\nSuntingan terakhir dilakukan pada $1 $2.",
+	"checkuser-nomatch-edits": "Tidak ditemukan hasil sesuai kriteria yang diberikan.\nPenyuntingan terakhir atau tindakan yang tercatat adalah pada $1 di $2.",
 	"checkuser-check": "Periksa",
 	"checkuser-toollink-check": "cek",
 	"checkuser-check-this-user": "Periksa pengguna ini",

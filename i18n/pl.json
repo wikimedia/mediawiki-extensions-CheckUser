@@ -101,7 +101,7 @@
 	"checkuser-range-outside-limit": "Zakres $1 jest poza dozwolonymi limitami.",
 	"checkuser-empty": "Rejestr nie zawiera żadnych wpisów.",
 	"checkuser-nomatch": "Brak wyników.",
-	"checkuser-nomatch-edits": "Brak wyników.\nOstatnia edycja została wykonana $1 o $2.",
+	"checkuser-nomatch-edits": "Brak wyników.\nOstatnia edycja lub zarejestrowane działanie zostało wykonane $1 o $2.",
 	"checkuser-check": "sprawdź",
 	"checkuser-toollink-check": "sprawdź",
 	"checkuser-check-this-user": "Sprawdź tego użytkownika",

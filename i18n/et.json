@@ -69,7 +69,7 @@
 	"checkuser-range-outside-limit": "Vahemik $1 on väljaspool lubatud piire.",
 	"checkuser-empty": "Logi ei sisalda üksusi.",
 	"checkuser-nomatch": "Tulemusi ei leitud.",
-	"checkuser-nomatch-edits": "Vasteid ei leitud.\nViimane redigeerimisaeg: $1, $2.",
+	"checkuser-nomatch-edits": "Vasteid ei leitud.\nViimase redigeerimise või logitoimingu aeg: $1, $2.",
 	"checkuser-check": "Kontrolli",
 	"checkuser-toollink-check": "kontrolli",
 	"checkuser-check-this-user": "Kontrolli seda kasutajat",
