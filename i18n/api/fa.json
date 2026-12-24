@@ -2,7 +2,8 @@
 	"@metadata": {
 		"authors": [
 			"Huji",
-			"Jeeputer"
+			"Jeeputer",
+			"LProfo"
 		]
 	},
 	"apihelp-query+checkuser-summary": "بررسی کنید کدام نشانی‌های آی‌پی توسط یک حساب استفاده شده‌اند، یا کدام حساب‌ها توسط یک نشانی آی‌پی به کار رفته‌اند.",
@@ -26,5 +27,7 @@
 	"apierror-checkuser-timelimit": "باید بازهٔ زمانی درست استفاده کنید (نظیر «‎2 weeks ago» یا «‎-2 weeks»).",
 	"apierror-checkuser-invalidmode": "شیوهٔ درخواست نامعتبر",
 	"checkuser-ip-auto-reveal-expiry-invalid": "انقضای ارائه‌شده برای آشکارسازی خودکار نامعتبر است.",
-	"checkuser-ip-auto-reveal-missing-permission": "شما اختیارات لازم برای استفاده از آشکارسازی خودکار آی‌پی را ندارید."
+	"checkuser-ip-auto-reveal-missing-permission": "شما اختیارات لازم برای استفاده از آشکارسازی خودکار آی‌پی را ندارید.",
+	"checkuser-rest-param-desc-limit-ips": "بیشینهٔ تعداد نشانی‌های آی‌پی برای بازگرداندن",
+	"checkuser-rest-param-desc-limit-temp-accounts": "بیشینهٔ تعداد حساب‌های موقت برای بازگرداندن"
 }

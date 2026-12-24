@@ -1,0 +1,33 @@
+{
+	"@metadata": {
+		"authors": [
+			"J budissin"
+		]
+	},
+	"checkuser-userinfocard-close-button-aria-label": "Začinić",
+	"checkuser-userinfocard-copy-username-button-aria-label": "wužiwarske mjeno kopěrować",
+	"checkuser-userinfocard-copy-username-error": "Njemóžach wužiwarske mjeno do mjezyskłada kopěrować.",
+	"checkuser-userinfocard-joined": "{{GENDER:$3|pódla wot}}: $1 ($2)",
+	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|pódla wot}}: 2005 abo dlěje",
+	"checkuser-userinfocard-active-wikis-label": "aktiwne projekty",
+	"checkuser-userinfocard-active-wikis-showmore": "Pokaž +$1 {{PLURAL:$1|wiki|wikijej|wikije|wikijow}}",
+	"checkuser-userinfocard-active-wikis-showless": "Schowaj +$1 {{PLURAL:$1|wiki|wikijej|wikije|wikijow}}",
+	"checkuser-userinfocard-global-edits": "globalne změny: $1",
+	"checkuser-userinfocard-local-edits": "lokalne změny: $1 (cofnjene: $2)",
+	"checkuser-userinfocard-local-edits-reverts-unknown": "lokalne změny: $1",
+	"checkuser-userinfocard-new-articles": "nowe zapiski: $1",
+	"checkuser-userinfocard-thanks": "podźakowanja: $1 (dóstał/a: $2)",
+	"checkuser-userinfocard-menu-view-contributions": "Pokaž přinoški {{GENDER:$1|wužiwarja|wužiwarki}}",
+	"checkuser-userinfocard-menu-view-global-account": "Pokaž globalne informacije wo {{GENDER:$1|wužiwarju|wužiwarce}}",
+	"checkuser-userinfocard-menu-add-to-watchlist": "{{GENDER:$1|Wužiwarsku stronu}} wobkedźbować",
+	"checkuser-userinfocard-menu-remove-from-watchlist": "{{GENDER:$1|Wužiwarsku stronu}} hižo njewobkedźbować",
+	"checkuser-userinfocard-menu-check-ip": "IP-adresu {{GENDER:$1|wužiwarja|wužiwarki}} přepruwować",
+	"checkuser-userinfocard-menu-block-user": "{{GENDER:$1|Wužiwarja|Wužiwarku}} blokować",
+	"checkuser-userinfocard-menu-turn-off": "Tutu funkciju hasnyć",
+	"checkuser-userinfocard-menu-view-xtools": "XTools pokazać",
+	"checkuser-userinfocard-activity-chart-label": "Wobdźěłanska aktiwita w zašłych 60 dnjach ({{PLURAL:$1|$1 změna|$1 změnje|$1 změny|$1 změnow|0=žane změny}})",
+	"checkuser-userinfocard-last-edit-timestamp-label": "Poslednja změna: $1",
+	"checkuser-userinfocard-groups": "<strong>skupiny</strong>: $1",
+	"checkuser-userinfocard-global-groups": "<strong>globalne skupiny</strong>: $1",
+	"checkuser-userinfocard-chart-tooltip-label": "$1 ({{PLURAL:$2|$2 změna|$2 změnje|$2 změny|$2 změnow|0=žane změny}})"
+}
