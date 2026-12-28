@@ -79,24 +79,26 @@ class UserInfoSharedBlockedAccountsHandler extends SimpleHandler {
 		// The count can include hidden users only for viewers with the hideuser right.
 		$canSeeHiddenUsers = $this->getAuthority()->isAllowed( 'hideuser' );
 		$this->instrumentation->onSharedBlockedAccountsSuccess();
-		return $this->wanCache->getWithSetCallback(
-			$this->wanCache->makeKey(
+		$callback = fn () => [
+			'ip' => $this->getBlockedCount(
+				$this->sharedIPAccountsLookup->getUsersOnSharedIPs( $user ),
+				$canSeeHiddenUsers
+			),
+			'browserVersion' => $this->getBlockedCount(
+				$this->sharedBrowserVersionAccountsLookup->getUsersWithSharedBrowserVersion( $user ),
+				$canSeeHiddenUsers
+			),
+		];
+
+		return $this->wanCache->buildGetWithSetCallback()
+			->key(
 				'checkuser-userinfo-sharedblocked',
 				$user->getId(),
 				$canSeeHiddenUsers ? 'with-hidden' : 'without-hidden'
-			),
-			self::CACHE_TTL,
-			fn () => [
-				'ip' => $this->getBlockedCount(
-					$this->sharedIPAccountsLookup->getUsersOnSharedIPs( $user ),
-					$canSeeHiddenUsers
-				),
-				'browserVersion' => $this->getBlockedCount(
-					$this->sharedBrowserVersionAccountsLookup->getUsersWithSharedBrowserVersion( $user ),
-					$canSeeHiddenUsers
-				),
-			]
-		);
+			)
+			->lifetime( self::CACHE_TTL )
+			->callback( $callback )
+			->fetch();
 	}
 
 	/**
