@@ -26,6 +26,8 @@
 		]
 	},
 	"checkuser-userinfocard-toggle-button-aria-label": "Öppna informationskortet för {{GENDER:$1|användare}}",
+	"checkuser-userinfocard-navigation-label": "Användarinformation",
+	"tooltip-ca-checkuser-userinfocard": "Visa information om {{GENDER:$1|den här användaren}}",
 	"checkuser-userinfocard-close-button-aria-label": "Stäng",
 	"checkuser-userinfocard-copy-username-button-aria-label": "Kopiera användarnamnet",
 	"checkuser-userinfocard-copy-username-copied": "Kopierat",
@@ -33,7 +35,9 @@
 	"checkuser-userinfocard-joined": "{{GENDER:$3|Registrerade sig}}: $1 ($2)",
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Registrerade sig}}: under eller före 2005",
 	"checkuser-userinfocard-active-wikis-label": "Aktiva wikier",
+	"checkuser-userinfocard-active-wikis-showmore": "Visa +$1 {{PLURAL:$1|wiki|wikis}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Aktiva blockeringar på alla wikier: $1",
+	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Aktiva blockeringar på alla wikis: $1 ($2 på den här wikin)",
 	"checkuser-userinfocard-past-blocks": "Tidigare blockeringar: $1",
 	"checkuser-userinfocard-global-edits": "Globala redigeringar: $1",
 	"checkuser-userinfocard-local-edits": "Lokala redigeringar: $1 (återställda: $2)",
@@ -42,6 +46,7 @@
 	"checkuser-userinfocard-thanks": "Mottagna tack: $1 (utdelade: $2)",
 	"checkuser-userinfocard-checks": "Kontroller: $1 (senast kontrollerad: $2)",
 	"checkuser-userinfocard-checks-empty": "Kontrollerar: $1",
+	"checkuser-userinfocard-abusefilter-hits": "Missbruksfilterträffar: $1",
 	"checkuser-userinfocard-global-restrictions-locked": "[[$2|Globalt {{GENDER:$1|låst}}]] sedan $3",
 	"checkuser-userinfocard-menu-view-contributions": "Visa bidrag från {{GENDER:$1|användaren}}",
 	"checkuser-userinfocard-menu-view-global-account": "Visa information om {{GENDER:$1|globalt konto}}",
@@ -61,5 +66,9 @@
 	"checkuser-userinfocard-last-edit-timestamp-label": "Senaste redigering: $1",
 	"checkuser-userinfocard-groups": "<strong>Grupper</strong> : $1",
 	"checkuser-userinfocard-global-groups": "<strong>Globala grupper</strong> : $1",
-	"checkuser-userinfocard-chart-tooltip-label": "$1 ({{PLURAL:$2|$2 redigering|$2 redigeringar|0=Inga redigeringar}})"
+	"checkuser-userinfocard-chart-tooltip-label": "$1 ({{PLURAL:$2|$2 redigering|$2 redigeringar|0=Inga redigeringar}})",
+	"checkuser-userinfocard-temporary-account-viewer-opted-in": "Valt att visa IP-adresser för tillfälliga konton",
+	"checkuser-userinfocard-ip-revealed-count": "IP-visningar: $1 (senast visad $2)",
+	"checkuser-userinfocard-ip-revealed-never": "IP-visningar: $1",
+	"checkuser-userinfocard-temporary-account-bucketcount": "Tillfälliga konton från alla associerade IP:n: $1"
 }

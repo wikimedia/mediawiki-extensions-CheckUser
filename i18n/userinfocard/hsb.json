@@ -4,6 +4,9 @@
 			"J budissin"
 		]
 	},
+	"checkuser-userinfocard-toggle-button-aria-label": "Infokartku wo {{GENDER:$1|wužiwarju|wužiwarce}} wočinić",
+	"checkuser-userinfocard-navigation-label": "Informacija wo {{GENDER:$1|wužiwarju|wužiwarce}}",
+	"tooltip-ca-checkuser-userinfocard": "Informacije wo {{GENDER:$1|tutym wužiwarju|tutej wužiwarce}} pokazać",
 	"checkuser-userinfocard-close-button-aria-label": "Začinić",
 	"checkuser-userinfocard-copy-username-button-aria-label": "wužiwarske mjeno kopěrować",
 	"checkuser-userinfocard-copy-username-error": "Njemóžach wužiwarske mjeno do mjezyskłada kopěrować.",
@@ -12,6 +15,9 @@
 	"checkuser-userinfocard-active-wikis-label": "aktiwne projekty",
 	"checkuser-userinfocard-active-wikis-showmore": "Pokaž +$1 {{PLURAL:$1|wiki|wikijej|wikije|wikijow}}",
 	"checkuser-userinfocard-active-wikis-showless": "Schowaj +$1 {{PLURAL:$1|wiki|wikijej|wikije|wikijow}}",
+	"checkuser-userinfocard-active-blocks-from-all-wikis": "Aktiwne blokowanja na wšěch wikijach: $1",
+	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Aktiwne blokowanja na wšěch wikijach: $1 ($2 na tutym)",
+	"checkuser-userinfocard-past-blocks": "Zašłe blokowanja: $1",
 	"checkuser-userinfocard-global-edits": "globalne změny: $1",
 	"checkuser-userinfocard-local-edits": "lokalne změny: $1 (cofnjene: $2)",
 	"checkuser-userinfocard-local-edits-reverts-unknown": "lokalne změny: $1",

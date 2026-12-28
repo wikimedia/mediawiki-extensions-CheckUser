@@ -16,6 +16,7 @@
 		]
 	},
 	"checkuser-userinfocard-toggle-button-aria-label": "Otevřít kartu s informacemi o {{GENDER:$1|uživateli|uživatelce}}",
+	"tooltip-ca-checkuser-userinfocard": "Zobrazit informace o {{GENDER:$1|tomto uživateli|této uživatelce}}",
 	"checkuser-userinfocard-close-button-aria-label": "Zavřít",
 	"checkuser-userinfocard-open-menu-aria-label": "Otevřít nabídku karty s informacemi o {{GENDER:$1|uživateli|uživatelce}}",
 	"checkuser-userinfocard-joined": "{{GENDER:$3|Účet}} založen: $1 ($2)",

@@ -86,6 +86,8 @@
 	"checkuser-suggestedinvestigations-action-investigate": "לחקור את המשתמשים",
 	"checkuser-suggestedinvestigations-action-investigate-disabled": "ניתן לחקור רק {{PLURAL:$1|חשבון אחד|$1 חשבונות}} לכל היותר",
 	"checkuser-suggestedinvestigations-action-multilock": "נעילת חשבונות",
+	"checkuser-suggestedinvestigations-action-block": "חסימת חשבונות",
+	"checkuser-suggestedinvestigations-action-block-disabled": "ניתן לחסום עד $1 {{PLURAL:$1|חשבון|חשבונות}} בו זמנית",
 	"checkuser-suggestedinvestigations-action-change-status": "לשנות את המצב",
 	"checkuser-suggestedinvestigations-change-status-dialog-close-label": "סגירה",
 	"checkuser-suggestedinvestigations-change-status-dialog-cancel-btn": "ביטול",
