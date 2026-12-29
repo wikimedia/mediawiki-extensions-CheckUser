@@ -1,0 +1,27 @@
+{
+	"@metadata": {
+		"authors": [
+			"Hugo.arg"
+		]
+	},
+	"checkuser-userinfocard-toggle-button-aria-label": "Atidaryti {{GENDER:$1|naudotojo|naudotojos}} dosjė",
+	"checkuser-userinfocard-navigation-label": "{{GENDER:$1|Naudotojo|Naudotojos}} dosjė",
+	"checkuser-userinfocard-copy-username-button-aria-label": "Kopijuoti naudotojo vardą",
+	"checkuser-userinfocard-open-menu-aria-label": "Atidaryti {{GENDER:$1|naudotojo|naudotojos}} dosjė meniu",
+	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Prisijungė}}: 2005 m. ar anksčiau",
+	"checkuser-userinfocard-active-wikis-label": "Aktyviausiai veikiama",
+	"checkuser-userinfocard-active-blocks-from-all-wikis": "Galiojantys blokavimai iš visų vikiprojektųː $1",
+	"checkuser-userinfocard-global-edits": "Bendri keitimaiː $1",
+	"checkuser-userinfocard-local-edits": "Keitimai šiame vikiprojekte: $1 (atmesti: $2)",
+	"checkuser-userinfocard-local-edits-reverts-unknown": "Keitimai šiame vikiprojekteː $1",
+	"checkuser-userinfocard-thanks": "Gauta padėkųː $1 (padėkotaː $2)",
+	"checkuser-userinfocard-menu-view-contributions": "Peržiūrėti {{GENDER:$1|naudotojo|naudotojos}} indėlį",
+	"checkuser-userinfocard-menu-view-global-account": "Peržiūrėti {{GENDER:$1|bendrosios paskyros}} informaciją",
+	"checkuser-userinfocard-menu-add-to-watchlist": "Pridėti {{GENDER:$1|naudotojo|naudotojos}} puslapį į stebimuosius",
+	"checkuser-userinfocard-menu-check-ip": "Patikrinti {{GENDER:$1|naudotojo|naudotojos}} IP adresus",
+	"checkuser-userinfocard-menu-view-xtools": "Peržiūrėti XTools",
+	"checkuser-userinfocard-loading-label": "Įkeliama informacija apie naudotoją",
+	"checkuser-userinfocard-activity-chart-label": "Veiklos aktyvumas per pastarąsias 60 dienų ({{PLURAL:$1|$1 keitimas|$1 keitimai|$1 keitimų|0=keitimų neatlikta}})",
+	"checkuser-userinfocard-last-edit-timestamp-label": "Paskiausias pakeitimasː $1",
+	"checkuser-userinfocard-temporary-account-viewer-opted-in": "Gali peržiūrėti laikinųjų paskyrų IP adresus"
+}
