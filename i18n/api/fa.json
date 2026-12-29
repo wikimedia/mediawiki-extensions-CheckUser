@@ -2,7 +2,8 @@
 	"@metadata": {
 		"authors": [
 			"Huji",
-			"Jeeputer"
+			"Jeeputer",
+			"LProfo"
 		]
 	},
 	"apihelp-query+checkuser-summary": "بررسی کنید کدام نشانی‌های آی‌پی توسط یک حساب استفاده شده‌اند، یا کدام حساب‌ها توسط یک نشانی آی‌پی به کار رفته‌اند.",
