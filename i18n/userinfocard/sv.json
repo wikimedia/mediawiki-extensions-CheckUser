@@ -25,6 +25,8 @@
 			"WikiPhoenix"
 		]
 	},
+	"checkuser-uic-invalid-username-category": "Sidor med ett ogiltigt mål för användarinformationskort",
+	"checkuser-uic-ip-target-category": "Sidor med ett IP som mål för användarinformationskort",
 	"checkuser-userinfocard-toggle-button-aria-label": "Öppna informationskortet för {{GENDER:$1|användare}}",
 	"checkuser-userinfocard-navigation-label": "Användarinformation",
 	"tooltip-ca-checkuser-userinfocard": "Visa information om {{GENDER:$1|den här användaren}}",
@@ -36,6 +38,7 @@
 	"checkuser-userinfocard-joined-unknowndate": "{{GENDER:$1|Registrerade sig}}: under eller före 2005",
 	"checkuser-userinfocard-active-wikis-label": "Aktiva wikier",
 	"checkuser-userinfocard-active-wikis-showmore": "Visa +$1 {{PLURAL:$1|wiki|wikis}}",
+	"checkuser-userinfocard-active-wikis-showless": "Dölj sista $1 {{PLURAL:$1|wiki|wikis}}",
 	"checkuser-userinfocard-active-blocks-from-all-wikis": "Aktiva blockeringar på alla wikier: $1",
 	"checkuser-userinfocard-active-blocks-from-all-wikis-with-local": "Aktiva blockeringar på alla wikis: $1 ($2 på den här wikin)",
 	"checkuser-userinfocard-past-blocks": "Tidigare blockeringar: $1",
