@@ -25,7 +25,7 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\CheckUser\Investigate\Pagers;
 
 use MediaWiki\Context\IContextSource;
-use MediaWiki\Extension\CentralAuth\CentralAuthDatabaseManager;
+use MediaWiki\Extension\CentralAuth\CentralAuthConnectionProvider;
 use MediaWiki\Extension\CentralAuth\CentralAuthServices;
 use MediaWiki\Extension\CheckUser\Investigate\Services\PreliminaryCheckService;
 use MediaWiki\Extension\CheckUser\Services\TokenManager;
@@ -261,11 +261,11 @@ class PreliminaryCheckPager extends TablePager {
 
 	public function isGlobalCheck(): bool {
 		return $this->extensionRegistry->isLoaded( 'CentralAuth' )
-			&& class_exists( CentralAuthDatabaseManager::class );
+			&& class_exists( CentralAuthConnectionProvider::class );
 	}
 
 	protected function getCentralReplicaDB(): ?IReadableDatabase {
-		if ( class_exists( CentralAuthDatabaseManager::class ) ) {
+		if ( class_exists( CentralAuthConnectionProvider::class ) ) {
 			return CentralAuthServices::getDatabaseManager()->getCentralReplicaDB();
 		}
 		return null;
