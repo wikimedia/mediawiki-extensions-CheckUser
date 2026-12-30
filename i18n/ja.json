@@ -121,7 +121,7 @@
 	"checkuser-range-outside-limit": "レンジ $1 は許容範囲外です。",
 	"checkuser-empty": "該当するチェック記録はありません。",
 	"checkuser-nomatch": "一致する結果は見つかりませんでした。",
-	"checkuser-nomatch-edits": "一致する結果は見つかりませんでした。\n最終編集は $1 $2 です。",
+	"checkuser-nomatch-edits": "一致する結果は見つかりませんでした。\n最後の編集、または記録された操作は $1 $2 です。",
 	"checkuser-check": "チェック",
 	"checkuser-toollink-check": "チェック",
 	"checkuser-check-this-user": "この利用者をチェック",
