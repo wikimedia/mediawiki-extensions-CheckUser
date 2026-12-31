@@ -27,5 +27,6 @@
 	"checkuser-ip-auto-reveal-on-dialog-title": "فعّل التبيان التلقائي د لادريسة د IP",
 	"checkuser-ip-auto-reveal-off-dialog-title": "راه تفعّل التبيان التلقائي د لادريسة د IP",
 	"checkuser-tempaccount-reveal-ip-button-label": "بيّن لادريسة د IP",
+	"checkuser-tempaccount-reveal-ip-expired": "مابقاش متوفّر",
 	"checkuser-temporary-account-log-name": "اللوحة ديال تبيان لادريسة د IP"
 }

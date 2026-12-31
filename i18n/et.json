@@ -127,6 +127,7 @@
 	"abusefilter-edit-builder-vars-checkuser-client-hints-platform": "Kliendivihjed: operatsioonisüsteem ($1)",
 	"abusefilter-edit-builder-vars-checkuser-client-hints-platform-version": "Kliendivihjed: operatsioonisüsteemi versioon ($1)",
 	"abusefilter-edit-builder-vars-checkuser-client-hints-wow64": "Kliendivihjed: kas 32-bitise koodiga brauser on 64-bitises Windowsis ($1)",
+	"abusefilter-edit-builder-vars-checkuser-api-user-agent": "Sõne (Api-User-Agent), mida brauseris käitatud skript sellel toimingul enda tuvastamiseks kasutas ($1)",
 	"abusefilter-edit-builder-vars-checkuser-is-browser": "Skoor, mis näitab, kui tõenäoliselt sooritas toimingu brauser ($1)",
 	"abusefilter-edit-builder-vars-checkuser-ja3n": "JA3N-i TLS-sõrmejälg ($1)",
 	"abusefilter-edit-builder-vars-checkuser-ja4h": "JA4H HTTP-sõrmejälg ($1)"
